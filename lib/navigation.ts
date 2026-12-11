@@ -16,7 +16,7 @@ export const navigation = [
   { id: 'asistencia', label: 'Asistencia', icon: Clock3, href: '/admin/asistencia', group: 'personal' },
   { id: 'tiempo-asistencia', label: 'Tiempo asistencia', icon: Timer, href: '/admin/tiempo-asistencia', group: 'personal' },
   { id: 'pagos-personal', label: 'Pagos al Personal', icon: HandCoins, href: '/admin/pagos-personal', group: 'personal' },
-  { id: 'finanzas-personales', label: 'Ingreso / Egreso', icon: TrendingUp, href: '/admin/finanzas-personales', group: 'negocio' },
+  { id: 'finanzas-personales', label: 'Ingresos y egresos', icon: TrendingUp, href: '/admin/finanzas-personales', group: 'negocio' },
   { id: 'sucursales', label: 'Sucursales', icon: Store, href: '/admin/sucursales', group: 'negocio' },
   { id: 'control-sucursales', label: 'Control de sucursales', icon: Store, href: '/admin/control-sucursales', group: 'negocio' },
   { id: 'perfil', label: 'Mi Perfil', icon: UserRound, href: '/admin/perfil', group: 'sistema' },
