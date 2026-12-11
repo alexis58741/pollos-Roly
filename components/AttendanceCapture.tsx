@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
 import { Camera, Check, CircleAlert, Clock3, LoaderCircle, UserRound } from 'lucide-react';
 import { enrollFaceAndMarkAttendance, markAttendance } from '../app/asistencia/actions';
 
@@ -27,7 +26,6 @@ function loadHumanLibrary(): Promise<new (config: object) => HumanInstance> {
 }
 
 export default function AttendanceCapture({ enrollmentName, enrollmentRole }: { enrollmentName?: string; enrollmentRole?: string }) {
-  const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const humanRef = useRef<HumanInstance | null>(null);
@@ -113,8 +111,7 @@ export default function AttendanceCapture({ enrollmentName, enrollmentRole }: { 
         }
         else {
           if (response.redirectTo === '/cajero') {
-            router.replace('/cajero');
-            router.refresh();
+            window.location.assign('/cajero');
             return;
           }
           setEmployee({ name: response.name || 'Empleado', role: response.role || 'Personal', registeredAt: response.registeredAt || new Date().toISOString(), alreadyMarked: Boolean(response.alreadyMarked) });
@@ -133,7 +130,7 @@ export default function AttendanceCapture({ enrollmentName, enrollmentRole }: { 
     startTransition(async () => {
       const response = await markAttendance(form);
       if (response.error) { setError(response.error); return; }
-      if (response.redirectTo === '/cajero') { router.replace('/cajero'); router.refresh(); return; }
+      if (response.redirectTo === '/cajero') { window.location.assign('/cajero'); return; }
       setEmployee({ name: response.name || 'Empleado', role: response.role || 'Personal', registeredAt: response.registeredAt || new Date().toISOString(), alreadyMarked: Boolean(response.alreadyMarked) });
       setAwaitingConfirmation(false);
       setPendingDescriptor(null);
