@@ -135,6 +135,8 @@ Para que el kiosco de `/asistencia` también identifique personal sin cuenta y c
 
 Para que la tablet muestre el nombre reconocido y pida confirmación antes de guardar la asistencia, ejecuta `37_confirmacion_asistencia.sql` después de la migración 25. Si el rostro se identifica con un nombre incorrecto, al pulsar **No soy yo** no se guarda la marcación ni su multa.
 
+Si el Cajero inicia sesión antes de marcar, ejecuta `38_asistencia_cajero_cuenta_propia.sql` después de la 37. La tablet compara entonces solo contra el rostro de esa cuenta y no puede registrar accidentalmente la asistencia de otro empleado. Si no reconoce al Cajero, puede renovar su propia plantilla desde el enlace que aparece en pantalla.
+
 La migración `27_sueldo_y_multa_proporcional.sql` guardaba el sueldo mensual y fue reemplazada por el cálculo diario diferenciado de la migración 28. Si ya ejecutaste la 27, conserva sus datos; luego ejecuta también la 28.
 
 Para registrar cuánto gana cada persona por día entre semana y por día de fin de semana, ejecuta `28_pago_diario_multas.sql` después de `25_personal_sin_cuenta.sql`. En **Empleados** o al crear/editar una cuenta de Cajero ingresa ambas tarifas diarias en Bs. La tarifa por minuto se calcula como pago diario ÷ 8 ÷ 60 y se multiplica por los minutos tarde después de la tolerancia; se redondea a centavos.
