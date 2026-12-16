@@ -166,8 +166,8 @@ export default function CashierApp() {
     });
   }
 
-  function chooseWholeChicken(preparation: ChickenCut['preparation']) {
-    setSelectedCuts(availableCuts.flatMap(piece => [{ piece, preparation }, { piece, preparation }]));
+  function chooseAllCuts(preparation: ChickenCut['preparation']) {
+    setSelectedCuts(availableCuts.flatMap(piece => Array.from({ length: perPiece }, () => ({ piece, preparation }))));
   }
 
   function add(productId: string) {
@@ -505,10 +505,20 @@ export default function CashierApp() {
               </div>
               <b aria-live="polite">{selectedCuts.length}/{maxCuts}</b>
             </div>
-            {perPiece === 2 && <div className="cashier-whole-preparations">
-              <button type="button" onClick={() => chooseWholeChicken('Broaster')}>Todo Broaster</button>
-              <button type="button" onClick={() => chooseWholeChicken('Brasa')}>Todo Brasa</button>
-            </div>}
+            {maxCuts > 2 && (
+              <div className="cashier-whole-preparations" role="group" aria-label="Preparación de todas las presas">
+                {chickenPreparations.map(preparation => (
+                  <button
+                    type="button"
+                    key={preparation}
+                    aria-pressed={selectedCuts.length === maxCuts && selectedCuts.every(cut => cut.preparation === preparation)}
+                    onClick={() => chooseAllCuts(preparation)}
+                  >
+                    Todo {preparation}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="cashier-cut-options">
               {availableCuts.flatMap(piece => chickenPreparations.map(preparation => {
                 const selected = selectedCuts.find(cut => cut.piece === piece);
