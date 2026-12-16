@@ -479,6 +479,47 @@
   }
 }
 
+@media (601px <= width <= 1366px) and (pointer:coarse) {
+  .cashier-sales-page:not(.is-opening) .cashier-sales-heading {
+    min-height:70px;
+    margin-bottom:8px;
+  }
+
+  .cashier-sales-page:not(.is-opening) .cashier-sales-heading-art {
+    height:90px;
+  }
+
+  .cashier-sales-page:not(.is-opening) .cashier-sales-layout > .cashier-catalog {
+    padding:10px;
+  }
+
+  .cashier-sales-page:not(.is-opening) .cashier-catalog-tools {
+    gap:6px;
+    margin:7px 0;
+  }
+
+  .cashier-sales-page:not(.is-opening) .cashier-sales-layout .cashier-product-grid {
+    grid-template-columns:repeat(auto-fill,minmax(min(100%,126px),1fr));
+    gap:8px;
+  }
+
+  .cashier-sales-page:not(.is-opening) .cashier-sales-layout .cashier-product-photo {
+    height:clamp(64px,10dvh,92px);
+    aspect-ratio:auto;
+  }
+
+  .cashier-sales-page:not(.is-opening) .cashier-sales-layout .cashier-product-info {
+    gap:3px;
+    padding:7px 8px 9px;
+  }
+}
+
+@media (601px <= width <= 900px) and (height > 620px) and (pointer:coarse) {
+  .cashier-sales-page:not(.is-opening) .cashier-sales-layout {
+    grid-template-rows:minmax(0,1.4fr) minmax(0,1fr);
+  }
+}
+
 .cashier-header-tools,
 .cashier-session-tools {
   display:flex;
