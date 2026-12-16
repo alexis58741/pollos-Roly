@@ -343,11 +343,16 @@
 }
 
 .cashier-sales-page .cashier-product-grid {
+  grid-auto-rows:max-content;
   align-content:start;
   overflow:auto;
   overscroll-behavior:contain;
   scrollbar-width:thin;
   padding:3px 4px 4px;
+}
+
+.cashier-sales-page .cashier-product-info {
+  flex:none;
 }
 
 .cashier-sales-page .cashier-product-grid:focus-visible {
