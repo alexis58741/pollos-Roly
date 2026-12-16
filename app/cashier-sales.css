@@ -203,7 +203,20 @@
   .cashier-chicken-dialog{gap:10px;width:100%;max-height:94dvh;padding:15px 13px calc(15px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
   .cashier-choice-group{padding:10px}
 }
-.cashier-payment-redesign{display:flex;flex-direction:column;width:min(100%,960px);gap:14px}
+.cashier-payment-redesign {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  width:min(100%,900px);
+  gap:14px;
+}
+.cashier-payment-redesign.is-single-payment {
+  width:min(100%,700px);
+}
+.cashier-payment-redesign > header > button {
+  flex:none;
+  margin-inline-start:auto;
+}
 .cashier-payment-layout{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.3fr);gap:18px}
 .cashier-payment-left,.cashier-payment-right{display:flex;min-width:0;flex-direction:column;gap:12px}
 .cashier-payment-redesign .cashier-payment-customer{display:flex;flex-direction:column;gap:6px;color:#c5c9cb;font-size:10px;font-weight:700}
@@ -219,6 +232,7 @@
 .cashier-payment-method-order button.active{border-color:#ff6a46;color:#fff}
 .cashier-payment-redesign .cashier-payment-due{margin:0}
 .cashier-payment-split-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cashier-payment-redesign.is-single-payment .cashier-payment-split-summary{grid-template-columns:minmax(0,1fr)}
 .cashier-payment-split-summary>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border:1px solid #394147;border-radius:10px;background:#171c20}
 .cashier-payment-split-summary span{color:#aeb6ba;font-size:10px}
 .cashier-payment-split-summary strong{color:#ffcf24;font-size:16px}
