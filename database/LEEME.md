@@ -153,6 +153,8 @@ Para habilitar Brasa en el cajero, ejecuta `39_preparaciones_brasa_broaster.sql`
 
 Ejecuta `42_preparacion_por_presa.sql` para combinar presas Brasa y Broaster en un cuarto. El inventario descuenta cada presa de su preparación y la comanda detalla ambas. El script también admite el formato de los pedidos anteriores.
 
+Después, ejecuta `43_presas_por_tipo_de_cuarto.sql` para validar las presas según el nombre del cuarto. Pierna/Contra ofrece esas dos presas, Pechera ofrece pechuga, Pecho/Ala ofrece ambas y Mixto ofrece las cuatro.
+
 Para ingresar medios pollos al stock, ejecuta `33_medios_pollos.sql` después de la migración 32. Acepta cantidades en pasos de 0,5: cada pollo suma 2 de cada presa y cada medio pollo suma 1 de cada presa en la preparación elegida.
 
 Si una marcación posterior a la hora más tolerancia aparece como **A tiempo** o sin multa, ejecuta `34_reparar_multas_asistencia.sql` después de las migraciones 29 y 30. Reinstala el disparador de asistencia, repara multas pendientes en cero y crea multas faltantes para tardanzas históricas cuando el empleado ya tenga un pago diario configurado. El administrador calcula también los minutos y el monto en pantalla a partir de la hora, tolerancia y tarifa diaria.

@@ -122,7 +122,8 @@ export default function CashierApp() {
   const cancelledCount = (data?.recentOrders || []).filter(order => order.status === 'Cancelado').length;
   const editingOrder = data?.recentOrders.find(order => order.id === editingOrderId);
   const customizingProduct = data?.products.find(product => product.id === customizingProductId);
-  const requiredCuts = customizingProduct ? requiredChickenPieces(customizingProduct.name) : 0;
+  const availableCuts = customizingProduct ? chickenPiecesFor(customizingProduct.name, customizingProduct.pieceType) : [];
+  const requiredCuts = customizingProduct ? requiredChickenPieces(customizingProduct.name, availableCuts) : 0;
 
   function openChickenCustomization(product: CashierProduct) {
     setCustomizingProductId(product.id);
@@ -378,7 +379,7 @@ export default function CashierApp() {
               <b aria-live="polite">{selectedCuts.length}/{requiredCuts}</b>
             </div>
             <div className="cashier-cut-options">
-              {chickenPiecesFor(customizingProduct.pieceType).flatMap(piece => chickenPreparations.map(preparation => {
+              {availableCuts.flatMap(piece => chickenPreparations.map(preparation => {
                 const selected = selectedCuts.find(cut => cut.piece === piece);
                 const pressed = selected?.preparation === preparation;
                 const Icon = preparation === 'Brasa' ? Flame : Drumstick;
