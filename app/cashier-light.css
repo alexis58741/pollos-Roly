@@ -68,8 +68,25 @@
 .cashier-page:not(.is-opening) .cashier-sales-layout .cashier-catalog-heading h2 svg{color:#e30613}
 .cashier-page:not(.is-opening) .cashier-sales-layout .cashier-catalog-heading p,.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-section-heading p{color:#667085}
 .cashier-page:not(.is-opening) .cashier-sales-layout .cashier-catalog-tools{gap:12px;margin:14px 0}
-.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-search{width:100%;min-height:44px;padding:0 12px;border:1px solid #d0d5dd;border-radius:10px;background:#f2f4f7;color:#667085}
+.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-search {
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  min-height:36px;
+  padding:0 12px;
+  border:1px solid #d0d5dd;
+  border-radius:10px;
+  background:#f2f4f7;
+  color:#667085;
+}
+.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-search svg{flex:none}
 .cashier-page:not(.is-opening) .cashier-search input{background:transparent;color:#111827}
+.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-search input {
+  flex:1;
+  padding:6px 0;
+}
 .cashier-page:not(.is-opening) .cashier-search input::placeholder{color:#667085}
 .cashier-page:not(.is-opening) .cashier-sales-layout .cashier-categories{gap:7px;padding:0 0 2px;scrollbar-width:thin}
 .cashier-page:not(.is-opening) .cashier-sales-layout .cashier-categories button{min-width:0;padding:9px 12px;border:1px solid #e5e7eb;border-radius:22px;background:#fff;color:#344054;font-size:10px}
@@ -415,12 +432,6 @@
   .cashier-sales-page:not(.is-opening) .cashier-catalog-tools {
     gap:5px;
     margin:6px 0;
-  }
-
-  .cashier-sales-page:not(.is-opening) .cashier-sales-layout .cashier-search {
-    display:flex;
-    flex-direction:row;
-    min-height:36px;
   }
 
   .cashier-sales-page:not(.is-opening) .cashier-sales-side,
