@@ -185,15 +185,13 @@
 .chicken-stock-dialog>footer{margin-top:3px}
 @media(max-width:650px){.chicken-stock-dialog{grid-template-columns:1fr;gap:12px;width:100%;max-height:94dvh;padding:16px 14px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}.chicken-stock-dialog>header,.chicken-stock-dialog>.cashier-stock-description,.chicken-stock-dialog>.cashier-stock-piece-grid,.chicken-stock-dialog>.cashier-stock-quantity,.chicken-stock-dialog>footer{grid-column:1;grid-row:auto}.cashier-stock-piece-grid{grid-template-columns:1fr 1fr;gap:8px}.cashier-stock-prep-card{padding:9px}.cashier-stock-prep-card>div{grid-template-columns:1fr;gap:5px}.cashier-stock-prep-card p{padding:6px 7px;font-size:11px}.chicken-stock-dialog>footer{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));padding:11px 0 calc(env(safe-area-inset-bottom) + 2px);background:#fff}}
 .cashier-payment-warning{border-color:#fecaca;background:#fef2f2;color:#b42318}
-.cashier-chicken-dialog p,.cashier-choice-heading small,.cashier-chicken-preview small{color:#667085}
-.cashier-choice-group,.cashier-chicken-preview{border-color:#e5e7eb;background:#fff}
-.cashier-choice-divider{background:#e5e7eb}
-.cashier-piece-heading>b{color:#e30613}
-.cashier-piece-options button:disabled{opacity:.38}
-.cashier-stock-note{color:#667085}
-.cashier-choice-heading strong,.cashier-chicken-preview span{color:#111827}
-.cashier-choice-options button{border-color:#e5e7eb;background:#fff;color:#344054}
-.cashier-choice-options button.selected{border-color:#e30613;background:#fff1f0;color:#c9000b}
+.cashier-chicken-dialog p,.cashier-choice-heading small{color:#667085}
+.cashier-choice-group{border-color:#e5e7eb;background:#fff}
+.cashier-choice-heading>b{color:#a63227}
+.cashier-cut-options button{border-color:#e5e7eb;background:#f9fafb;color:#344054}
+.cashier-cut-options button svg{color:#c2410c}
+.cashier-cut-options button.selected{border-color:#e30613;background:#fff1f0;color:#b0000a}
+.cashier-choice-heading strong{color:#111827}
 .cashier-complete-choice{color:#c9000b}
 .cashier-payment-redesign .cashier-payment-customer{color:#475467}
 .cashier-payment-redesign .cashier-payment-customer input{border-color:#d0d5dd;background:#fff;color:#101828}

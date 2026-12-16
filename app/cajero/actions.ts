@@ -3,9 +3,9 @@
 import { revalidatePath } from 'next/cache';
 import { requireCashier } from '../../lib/supabase/server';
 import { localDate } from '../../lib/data';
+import { customizationLabel } from '../../lib/chicken-customization';
+import type { ChickenCustomization } from '../../lib/chicken-customization';
 
-export type ChickenPiece = 'Pechuga' | 'Ala' | 'Pierna' | 'Contra';
-export type ChickenCustomization = { pieces?: ChickenPiece[]; piece?: ChickenPiece; preparation: 'Brasa' | 'Broaster' | 'Espiedo' | 'A la plancha'; accompaniments: ('Arroz' | 'Fideo' | 'Papa')[] };
 export type CashierProduct = { id: string; name: string; category: string; price: number; salePrice: number | null; onSale: boolean; photoPath: string; sortOrder: number; tracksStock: boolean; stock: number | null; requiresChoices: boolean; pieceType: 'leg_thigh' | 'breast_wing' | 'all' };
 export type CashierOrder = { id: string; ticket: string; customer: string; total: number; payment: string; payments: { method: string; amount: number }[]; status: string; date: string; items: string; lines: { productId: string; name: string; quantity: number; subtotal: number; customizations: ChickenCustomization[] }[] };
 export type CashierSnapshot = {
@@ -15,11 +15,6 @@ export type CashierSnapshot = {
   pieceStock: { Broaster: { Ala: number; Pechuga: number; Contra: number; Pierna: number }; Brasa: { Ala: number; Pechuga: number; Contra: number; Pierna: number } };
 };
 export type CashierNotice = { id: string; title: string; body: string; priority: string; date: string; createdAt: string };
-
-function customizationLabel(choice: ChickenCustomization) {
-  const pieces = choice.pieces || (choice.piece ? [choice.piece] : []);
-  return `${pieces.join(' + ')} ${choice.preparation}${choice.accompaniments.length ? ` · ${choice.accompaniments.join(', ')}` : ' · Sin acompañamientos'}`;
-}
 
 function message(error: { message?: string; code?: string; details?: string; hint?: string } | null, fallback: string) {
   if (error?.code === '42501') return 'No tienes permiso para esta operación. Confirma que ejecutaste database/11_cajero.sql en Supabase.';

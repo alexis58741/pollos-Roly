@@ -1,6 +1,11 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '../../lib/supabase/server';
 import { localDate } from '../../lib/data';
+import '../cashier.css';
+import '../cashier-opening.css';
+import '../cashier-pos.css';
+import '../cashier-sales.css';
+import '../cashier-light.css';
 
 export default async function CashierLayout({ children }: { children: React.ReactNode }) {
   const db = await createClient();
