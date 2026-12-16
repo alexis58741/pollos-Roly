@@ -177,6 +177,36 @@
 .cashier-choice-heading .cashier-complete-choice{margin-left:auto;min-height:28px;padding:0 9px;border:1px solid #dd8b27;border-radius:16px;background:#443018;color:#ffd568;font-size:9px;font-weight:800;white-space:nowrap}
 .cashier-chicken-dialog>footer{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;padding-top:10px;border-top:1px solid #384047}
 .cashier-chicken-dialog>footer button{min-height:40px}
+.cashier-order-service-options {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.cashier-order-service-options button {
+  flex:1 1 auto;
+  min-height:32px;
+  padding:5px 8px;
+  border:1px solid #aeb8c6;
+  border-radius:8px;
+  font-size:11px;
+  font-weight:750;
+}
+.cashier-order-service-options button.selected {
+  border-color:#e30613;
+  background:#e30613;
+  color:white;
+}
+.cashier-chicken-dialog > .cashier-order-service-footer {
+  flex-wrap:wrap;
+}
+.cashier-order-service-footer .cashier-payment-confirm {
+  border-color:#f92737;
+}
+@media(max-width:420px) {
+  .cashier-order-service-footer > .cashier-order-service-options {
+    flex-basis:100%;
+  }
+}
 .cashier-choice-heading>b{margin-left:auto;color:#ffcf24;font-size:12px}
 .cashier-cut-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .cashier-cut-options button{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:8px 10px;border:1px solid #465057;border-radius:9px;background:#1d2429;color:#f3f4f4;text-align:left;font-size:12px;font-weight:750}

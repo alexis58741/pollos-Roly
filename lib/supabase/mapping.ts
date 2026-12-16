@@ -32,7 +32,7 @@ export function mapDatabase(t: Tables, userId: string): Data {
     cashMovements: t.movimientos_caja.map(r => ({ id: s(r, 'id'), shift: s(r, 'turno_id'), type: s(r, 'tipo'), amount: n(r, 'monto'), concept: s(r, 'concepto'), date: s(r, 'created_at') })),
     orders: t.pedidos.map(r => {
       const payments = t.pagos_pedido.filter(p => p.pedido_id === r.id).map(p => ({ method: s(p, 'metodo'), amount: n(p, 'monto') }));
-      return { id: s(r, 'id'), ticket: `R-${s(r, 'numero').padStart(4, '0')}`, shift: s(r, 'turno_id'), customer: s(r, 'cliente'), branch: s(r, 'sucursal_id'), total: n(r, 'total'), payments, payment: payments.length > 1 ? 'Mixto' : payments[0]?.method || 'Sin pago', status: s(r, 'estado'), date: s(r, 'created_at'), items: t.detalle_pedido.filter(d => d.pedido_id === r.id).map(d => `${n(d, 'cantidad')} × ${s(d, 'nombre_producto')}`).join(' · ') };
+      return { id: s(r, 'id'), ticket: `R-${s(r, 'numero').padStart(4, '0')}`, shift: s(r, 'turno_id'), customer: s(r, 'cliente'), branch: s(r, 'sucursal_id'), total: n(r, 'total'), payments, payment: r.tipo_servicio === 'Consumo interno' ? 'Consumo interno' : payments.length > 1 ? 'Mixto' : payments[0]?.method || 'Sin pago', status: s(r, 'estado'), date: s(r, 'created_at'), items: t.detalle_pedido.filter(d => d.pedido_id === r.id).map(d => `${n(d, 'cantidad')} × ${s(d, 'nombre_producto')}`).join(' · ') };
     }).sort((a, b) => b.date.localeCompare(a.date)),
   };
 }

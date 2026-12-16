@@ -169,12 +169,12 @@ export default function AdminApp({ section }: { section: string }) {
   const start = new Date(`${today}T00:00:00-04:00`);
   start.setDate(start.getDate() - (period === 'week' ? 6 : period === 'month' ? 29 : 0));
   const orders = data.orders.filter(o => inBranch(o) && new Date(o.date) >= start && localDate(new Date(o.date)) <= today);
-  const completed = orders.filter(o => o.status !== 'Cancelado');
+  const completed = orders.filter(o => o.status !== 'Cancelado' && o.payment !== 'Consumo interno');
   const revenue = completed.reduce((s, o) => s + o.total, 0);
   const periodDays = period === 'week' ? 7 : period === 'month' ? 30 : 1;
   const previousStart = new Date(start);
   previousStart.setDate(previousStart.getDate() - periodDays);
-  const previousOrders = data.orders.filter(o => inBranch(o) && new Date(o.date) >= previousStart && new Date(o.date) < start && o.status !== 'Cancelado');
+  const previousOrders = data.orders.filter(o => inBranch(o) && new Date(o.date) >= previousStart && new Date(o.date) < start && o.status !== 'Cancelado' && o.payment !== 'Consumo interno');
   const previousRevenue = previousOrders.reduce((s, o) => s + o.total, 0);
   const changePercent = (current: number, previous: number) => previous ? Math.round(((current - previous) / previous) * 100) : current ? 100 : 0;
   const lowStock = inventoryAlerts(data, branch);

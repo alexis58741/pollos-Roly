@@ -5,9 +5,11 @@ import { requireCashier } from '../../lib/supabase/server';
 import { localDate } from '../../lib/data';
 import { customizationLabel } from '../../lib/chicken-customization';
 import type { ChickenCustomization } from '../../lib/chicken-customization';
+import { isOrderService } from '../../lib/order-service';
+import type { OrderService } from '../../lib/order-service';
 
 export type CashierProduct = { id: string; name: string; category: string; price: number; salePrice: number | null; onSale: boolean; photoPath: string; sortOrder: number; tracksStock: boolean; stock: number | null; requiresChoices: boolean; pieceType: 'leg_thigh' | 'breast_wing' | 'all' };
-export type CashierOrder = { id: string; ticket: string; customer: string; total: number; payment: string; payments: { method: string; amount: number }[]; status: string; date: string; items: string; lines: { productId: string; name: string; quantity: number; subtotal: number; customizations: ChickenCustomization[] }[] };
+export type CashierOrder = { id: string; ticket: string; customer: string; service: OrderService | null; total: number; payment: string; payments: { method: string; amount: number }[]; status: string; date: string; items: string; lines: { productId: string; name: string; quantity: number; subtotal: number; customizations: ChickenCustomization[] }[] };
 export type CashierSnapshot = {
   profileName: string; branchId: string; branchName: string; businessName: string;
   products: CashierProduct[]; shift: { id: string; opening: number; openedAt: string; notes: string } | null;
@@ -76,10 +78,10 @@ export async function loadCashierData(): Promise<{ data?: CashierSnapshot; error
     });
 
     const dayStart = `${localDate()}T00:00:00-04:00`;
-    let orderQuery = db.from('pedidos').select('id,numero,cliente,total,estado,created_at,turno_id').eq('sucursal_id', profile.sucursal_id).order('created_at', { ascending: false });
+    let orderQuery = db.from('pedidos').select('*').eq('sucursal_id', profile.sucursal_id).order('created_at', { ascending: false });
     if (shiftResult.data) orderQuery = orderQuery.eq('turno_id', shiftResult.data.id);
     else orderQuery = orderQuery.gte('created_at', dayStart);
-    const orderRows: { id: string; numero: number; cliente: string; total: number; estado: string; created_at: string; turno_id: string }[] = [];
+    const orderRows: { id: string; numero: number; cliente: string; tipo_servicio?: string | null; total: number; estado: string; created_at: string; turno_id: string }[] = [];
     for (let offset = 0; ; offset += 500) {
       const { data: page, error: ordersError } = await orderQuery.range(offset, offset + 499);
       if (ordersError) throw new Error(message(ordersError, 'No se pudieron consultar las ventas del turno.'));
@@ -104,13 +106,13 @@ export async function loadCashierData(): Promise<{ data?: CashierSnapshot; error
       const orderPayments = payments.get(String(o.id)) || [];
       const uniqueMethods = [...new Set(orderPayments.map(p => p.method))];
       const lines = details.get(String(o.id)) || [];
-      return { id: String(o.id), ticket: `R-${String(o.numero).padStart(4, '0')}`, customer: String(o.cliente), total: Number(o.total), payment: uniqueMethods.length > 1 ? 'Mixto' : uniqueMethods[0] || '—', payments: orderPayments, status: String(o.estado), date: String(o.created_at), items: lines.map(line => `${line.quantity} × ${line.name}${line.customizations.length ? ` (${line.customizations.map(customizationLabel).join('; ')})` : ''}`).join(' · '), lines };
+      return { id: String(o.id), ticket: `R-${String(o.numero).padStart(4, '0')}`, customer: String(o.cliente), service: isOrderService(o.tipo_servicio) ? o.tipo_servicio : null, total: Number(o.total), payment: uniqueMethods.length > 1 ? 'Mixto' : uniqueMethods[0] || '—', payments: orderPayments, status: String(o.estado), date: String(o.created_at), items: lines.map(line => `${line.quantity} × ${line.name}${line.customizations.length ? ` (${line.customizations.map(customizationLabel).join('; ')})` : ''}`).join(' · '), lines };
     });
     return { data: {
       profileName: [profile.nombre, profile.apellido].filter(Boolean).join(' ').trim() || user.email || 'Cajero',
       branchId: String(branchResult.data.id), branchName: String(branchResult.data.nombre), businessName: String(settingResult.data?.nombre || 'Pollos Roly'),
       products, shift: shiftResult.data ? { id: String(shiftResult.data.id), opening: Number(shiftResult.data.fondo_inicial), openedAt: String(shiftResult.data.apertura), notes: String(shiftResult.data.observaciones || '') } : null,
-      todayTotal: orders.filter(o => o.estado !== 'Cancelado').reduce((sum, o) => sum + Number(o.total), 0), todayTickets: orders.filter(o => o.estado !== 'Cancelado').length,
+      todayTotal: orders.filter(o => o.estado !== 'Cancelado').reduce((sum, o) => sum + Number(o.total), 0), todayTickets: orders.filter(o => o.estado !== 'Cancelado' && o.tipo_servicio !== 'Consumo interno').length,
       expectedCash: Number(shiftResult.data?.fondo_inicial || 0) + cashSales + movementBalance,
       recentOrders, pieceStock: { Broaster: { Ala: Number(pieceRow?.broaster_alas || 0), Pechuga: Number(pieceRow?.broaster_pechugas || 0), Contra: Number(pieceRow?.broaster_contras || 0), Pierna: Number(pieceRow?.broaster_piernas || 0) }, Brasa: { Ala: Number(pieceRow?.espiedo_alas || 0), Pechuga: Number(pieceRow?.espiedo_pechugas || 0), Contra: Number(pieceRow?.espiedo_contras || 0), Pierna: Number(pieceRow?.espiedo_piernas || 0) } },
     } };
@@ -172,38 +174,68 @@ export async function openCashierShift(input: { opening: number; notes: string }
   } catch (error) { return { ok: false as const, error: error instanceof Error ? error.message : 'No se pudo abrir la caja.' }; }
 }
 
-export async function registerCashierSale(input: { shiftId: string; customer: string; items: { productId: string; quantity: number; customizations?: ChickenCustomization[] }[]; payments: { method: string; amount: number }[] }) {
+type CashierOrderInput = {
+  customer: string;
+  service: OrderService;
+  items: { productId: string; quantity: number; customizations?: ChickenCustomization[] }[];
+  payments: { method: string; amount: number }[];
+};
+
+function orderPayments(input: CashierOrderInput) {
+  if (!isOrderService(input.service)) throw new Error('Elige un tipo de pedido válido.');
+  const payments = input.payments.map(payment => ({ metodo: payment.method, monto: Number(payment.amount.toFixed(2)) }));
+  if (input.service === 'Consumo interno') {
+    if (payments.length) throw new Error('El consumo interno no admite pagos.');
+  } else if (!payments.length || payments.length > 2 ||
+    payments.some(payment => !['Efectivo', 'QR'].includes(payment.metodo) || !Number.isFinite(payment.monto) || payment.monto <= 0) ||
+    new Set(payments.map(payment => payment.metodo)).size !== payments.length) {
+    throw new Error('Revisa los métodos y montos del pago. Solo se acepta Efectivo o QR.');
+  }
+  return payments;
+}
+
+export async function registerCashierSale(input: CashierOrderInput & { shiftId: string }) {
   try {
-    const { db, profile } = await requireCashier();
+    const { db } = await requireCashier();
     if (!/^[0-9a-f-]{36}$/i.test(input.shiftId) || !Array.isArray(input.items) || !input.items.length || input.items.length > 100) return { ok: false as const, error: 'Revisa el pedido antes de registrarlo.' };
-    const payments = input.payments.map(payment => ({ metodo: payment.method, monto: Number(payment.amount.toFixed(2)) }));
-    if (!payments.length || payments.length > 2 || payments.some(payment => !['Efectivo', 'QR'].includes(payment.metodo) || !Number.isFinite(payment.monto) || payment.monto <= 0) || new Set(payments.map(payment => payment.metodo)).size !== payments.length) return { ok: false as const, error: 'Revisa los métodos y montos del pago. Solo se acepta Efectivo o QR.' };
+    const payments = orderPayments(input);
     const items = input.items.map(item => ({ producto_id: item.productId, cantidad: Number(item.quantity), personalizacion: item.customizations || [] }));
     if (items.some(item => !/^[0-9a-f-]{36}$/i.test(item.producto_id) || !Number.isInteger(item.cantidad) || item.cantidad < 1 || item.cantidad > 100000)) return { ok: false as const, error: 'Hay una cantidad de producto inválida.' };
-    const { data: prices, error: priceError } = await db.from('productos').select('id,precio,precio_oferta,en_oferta, categoria:categorias!inner(activa)').in('id', items.map(i => i.producto_id)).eq('activo', true).eq('categoria.activa', true);
-    if (priceError || !prices || prices.length !== items.length) return { ok: false as const, error: message(priceError, 'No se pudo validar el total del pedido.') };
-    const total = items.reduce((sum, item) => {
-      const row = prices.find(p => p.id === item.producto_id);
-      if (!row) return sum;
-      const price = row.en_oferta === true && row.precio_oferta != null ? Number(row.precio_oferta) : Number(row.precio);
-      return sum + price * item.cantidad;
-    }, 0);
-    if (Math.round(payments.reduce((sum, payment) => sum + payment.monto, 0) * 100) !== Math.round(total * 100)) return { ok: false as const, error: 'La suma de los métodos de pago debe ser igual al total del pedido.' };
-    const result = await db.rpc('registrar_pedido', { p_turno: input.shiftId, p_cliente: String(input.customer || '').trim().slice(0, 160), p_items: items, p_pagos: payments });
+    if (input.service !== 'Consumo interno') {
+      const { data: prices, error: priceError } = await db.from('productos').select('id,precio,precio_oferta,en_oferta, categoria:categorias!inner(activa)').in('id', items.map(i => i.producto_id)).eq('activo', true).eq('categoria.activa', true);
+      if (priceError || !prices || prices.length !== items.length) return { ok: false as const, error: message(priceError, 'No se pudo validar el total del pedido.') };
+      const total = items.reduce((sum, item) => {
+        const row = prices.find(p => p.id === item.producto_id);
+        if (!row) return sum;
+        const price = row.en_oferta === true && row.precio_oferta != null ? Number(row.precio_oferta) : Number(row.precio);
+        return sum + price * item.cantidad;
+      }, 0);
+      if (Math.round(payments.reduce((sum, payment) => sum + payment.monto, 0) * 100) !== Math.round(total * 100)) return { ok: false as const, error: 'La suma de los métodos de pago debe ser igual al total del pedido.' };
+    }
+    const args = { p_turno: input.shiftId, p_cliente: String(input.customer || '').trim().slice(0, 160), p_items: items, p_pagos: payments };
+    let result = await db.rpc('registrar_pedido_por_servicio', { ...args, p_tipo: input.service });
+    if (result.error?.code === 'PGRST202') {
+      if (input.service === 'Consumo interno') throw new Error('Ejecuta database/46_tipos_de_pedido.sql en Supabase para registrar consumo interno.');
+      result = await db.rpc('registrar_pedido', args);
+    }
     if (result.error) return { ok: false as const, error: message(result.error, 'No se pudo registrar la venta.') };
     return { ok: true as const, orderId: String(result.data), result: await reload() };
   } catch (error) { return { ok: false as const, error: error instanceof Error ? error.message : 'No se pudo registrar la venta.' }; }
 }
 
-export async function updateCashierOrder(input: { orderId: string; customer: string; items: { productId: string; quantity: number; customizations?: ChickenCustomization[] }[]; payments: { method: string; amount: number }[] }) {
+export async function updateCashierOrder(input: CashierOrderInput & { orderId: string }) {
   try {
     const { db } = await requireCashier();
     if (!/^[0-9a-f-]{36}$/i.test(input.orderId) || !Array.isArray(input.items) || !input.items.length || input.items.length > 100) return { ok: false as const, error: 'Revisa el pedido antes de guardarlo.' };
-    const payments = input.payments.map(payment => ({ metodo: payment.method, monto: Number(payment.amount.toFixed(2)) }));
-    if (!payments.length || payments.length > 2 || payments.some(payment => !['Efectivo', 'QR'].includes(payment.metodo) || !Number.isFinite(payment.monto) || payment.monto <= 0) || new Set(payments.map(payment => payment.metodo)).size !== payments.length) return { ok: false as const, error: 'Revisa los métodos y montos del pago. Solo se acepta Efectivo o QR.' };
+    const payments = orderPayments(input);
     const items = input.items.map(item => ({ producto_id: item.productId, cantidad: Number(item.quantity), personalizacion: item.customizations || [] }));
     if (items.some(item => !/^[0-9a-f-]{36}$/i.test(item.producto_id) || !Number.isInteger(item.cantidad) || item.cantidad < 1 || item.cantidad > 100000)) return { ok: false as const, error: 'Hay una cantidad de producto inválida.' };
-    const { error } = await db.rpc('actualizar_pedido_cajero_mixto', { p_pedido: input.orderId, p_cliente: String(input.customer || '').trim().slice(0, 160), p_items: items, p_pagos: payments });
+    const args = { p_pedido: input.orderId, p_cliente: String(input.customer || '').trim().slice(0, 160), p_items: items, p_pagos: payments };
+    let { error } = await db.rpc('editar_pedido_por_servicio', { ...args, p_tipo: input.service });
+    if (error?.code === 'PGRST202') {
+      if (input.service === 'Consumo interno') throw new Error('Ejecuta database/46_tipos_de_pedido.sql en Supabase para editar consumo interno.');
+      ({ error } = await db.rpc('actualizar_pedido_cajero_mixto', args));
+    }
     if (error) return { ok: false as const, error: message(error, 'No se pudo actualizar el pedido.') };
     return { ok: true as const, orderId: input.orderId, result: await reload() };
   } catch (error) { return { ok: false as const, error: error instanceof Error ? error.message : 'No se pudo actualizar el pedido.' }; }

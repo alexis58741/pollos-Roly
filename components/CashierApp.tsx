@@ -10,6 +10,8 @@ import { addWholeChickensToStock, cancelCashierOrder, CashierNotice, CashierOrde
 import { chickenPieceLimits, chickenPiecesFor, chickenPreparations, customizationLabel as choiceSummary } from '../lib/chicken-customization';
 import type { ChickenCustomization, ChickenCut } from '../lib/chicken-customization';
 import { productPhotoUrl } from '../lib/products';
+import { orderServices } from '../lib/order-service';
+import type { OrderService } from '../lib/order-service';
 
 const money = (value: number) => `Bs ${value.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 type CartLine = { productId: string; quantity: number; customizations?: ChickenCustomization[] };
@@ -35,6 +37,7 @@ export default function CashierApp() {
   const [selectedCuts, setSelectedCuts] = useState<ChickenCut[]>([]);
   const [selectedAccompaniments, setSelectedAccompaniments] = useState<ChickenCustomization['accompaniments']>(['Arroz', 'Fideo', 'Papa']);
   const [customer, setCustomer] = useState('');
+  const [orderService, setOrderService] = useState<OrderService>('Mesa');
   const [chickenStockOpen, setChickenStockOpen] = useState(false);
   const [broasterCount, setBroasterCount] = useState('0');
   const [espiedoCount, setEspiedoCount] = useState('0');
@@ -113,10 +116,11 @@ export default function CashierApp() {
     p.name.toLocaleLowerCase('es').includes(productQuery.trim().toLocaleLowerCase('es')),
   ), [data?.products, category, productQuery]);
   const cartProducts = cart.flatMap(line => { const product = data?.products.find(p => p.id === line.productId); return product ? [{ ...product, quantity: line.quantity, customizations: line.customizations || [] }] : []; });
-  const total = cartProducts.reduce((sum, item) => sum + (item.onSale && item.salePrice != null ? item.salePrice : item.price) * item.quantity, 0);
+  const isInternalOrder = orderService === 'Consumo interno';
+  const total = isInternalOrder ? 0 : cartProducts.reduce((sum, item) => sum + (item.onSale && item.salePrice != null ? item.salePrice : item.price) * item.quantity, 0);
   const soldProducts = useMemo(() => {
     const totals = new Map<string, { quantity: number; subtotal: number }>();
-    for (const order of data?.recentOrders || []) if (order.status !== 'Cancelado') for (const line of order.lines) {
+    for (const order of data?.recentOrders || []) if (order.status !== 'Cancelado' && order.service !== 'Consumo interno') for (const line of order.lines) {
       const previous = totals.get(line.name) || { quantity: 0, subtotal: 0 };
       totals.set(line.name, { quantity: previous.quantity + line.quantity, subtotal: previous.subtotal + line.subtotal });
     }
@@ -129,6 +133,8 @@ export default function CashierApp() {
   const completedCount = (data?.recentOrders || []).filter(order => order.status !== 'Cancelado').length;
   const cancelledCount = (data?.recentOrders || []).filter(order => order.status === 'Cancelado').length;
   const editingOrder = data?.recentOrders.find(order => order.id === editingOrderId);
+  const serviceLocked = (service: OrderService) => !!editingOrder &&
+    (editingOrder.service === 'Consumo interno') !== (service === 'Consumo interno');
   const customizingProduct = data?.products.find(product => product.id === customizingProductId);
   const availableCuts = customizingProduct ? chickenPiecesFor(customizingProduct.name, customizingProduct.pieceType) : [];
   const { min: minCuts, max: maxCuts, perPiece } = chickenPieceLimits(customizingProduct?.name ?? '', availableCuts);
@@ -176,9 +182,10 @@ export default function CashierApp() {
     });
   }
 
-  function addChickenChoice() {
+  function addChickenChoice(service: OrderService) {
     if (!customizingProduct) return;
     if (!canAddChicken) return;
+    setOrderService(service);
     const preparation = selectedCuts[0].preparation;
     const choice: ChickenCustomization = maxCuts <= 2 && selectedCuts.every(cut => cut.preparation === preparation)
       ? { pieces: selectedCuts.map(cut => cut.piece), preparation, accompaniments: selectedAccompaniments }
@@ -216,6 +223,7 @@ export default function CashierApp() {
   function beginEdit(order: CashierOrder) {
     if (!shift || order.status === 'Cancelado') return;
     setEditingOrderId(order.id);
+    setOrderService(order.service ?? 'Mesa');
     setCart(order.lines.map(line => ({ productId: line.productId, quantity: line.quantity, ...(line.customizations.length ? { customizations: line.customizations } : {}) })));
     setCustomer(order.customer === 'Cliente de mostrador' ? '' : order.customer);
     setMethod(['Efectivo', 'QR', 'Mixto'].includes(order.payment) ? order.payment : 'Efectivo');
@@ -229,8 +237,9 @@ export default function CashierApp() {
     if (!popup) { setError('Permite las ventanas emergentes para imprimir el ticket.'); return; }
     const rows = order.lines.map(line => `<tr><td>${line.quantity} × ${escape(line.name)}${line.customizations.map(choice => `<br/><small>${escape(choiceSummary(choice))}</small>`).join('')}</td><td>${money(line.subtotal)}</td></tr>`).join('');
     const kitchenRows = order.lines.map(line => `<li><b>${line.quantity} ×</b> ${escape(line.name)}${line.customizations.map(choice => `<div class="notes">${escape(choiceSummary(choice))}</div>`).join('')}</li>`).join('');
+    const serviceLine = order.service ? `<p class="center">${escape(order.service)}</p>` : '';
     popup.document.open();
-    popup.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comprobantes ${escape(order.ticket)}</title><style>@page{size:80mm auto;margin:4mm}*{box-sizing:border-box}body{width:72mm;margin:0 auto;font:700 12px Arial,sans-serif;color:#111}.ticket{padding:2mm 0}.ticket+.ticket{break-before:page;page-break-before:always}.center{text-align:center}.order-number{text-align:center;font-size:16px;font-weight:800;margin-bottom:3px}.brand{font-weight:800;font-size:18px}.heading{font-size:15px;font-weight:800;text-align:center;margin:8px 0}.muted{color:#555;font-size:10px;line-height:1.5}.line{border-top:1px dashed #555;margin:9px 0}table{width:100%;border-collapse:collapse}td{padding:4px 0;vertical-align:top}td:last-child{text-align:right;white-space:nowrap}.total{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-weight:800;font-size:15px;margin-top:8px}.kitchen-list{padding-left:18px;margin:12px 0}.kitchen-list li{padding:6px 0;font-size:15px;font-weight:700}.notes{margin-top:12px;font-size:12px}</style></head><body><section class="ticket"><div class="order-number">PEDIDO ${escape(order.ticket)}</div><div class="center brand">${escape(data.businessName)}</div><div class="heading">COMANDA PARA COCINA</div><div class="center muted">${escape(data.branchName)}<br/>${new Date(order.date).toLocaleString('es-BO', { timeZone: 'America/La_Paz' })}<br/>Cliente: ${escape(order.customer || 'Mostrador')}</div><div class="line"></div><ul class="kitchen-list">${kitchenRows}</ul><div class="line"></div><p class="center muted">Preparar pedido · ${escape(order.ticket)}</p></section><section class="ticket"><div class="order-number">PEDIDO ${escape(order.ticket)}</div><div class="center brand">${escape(data.businessName)}</div><div class="center muted">${escape(data.branchName)}<br/>${new Date(order.date).toLocaleString('es-BO', { timeZone: 'America/La_Paz' })}<br/>Cliente: ${escape(order.customer || 'Mostrador')}</div><div class="line"></div><table>${rows}</table><div class="line"></div><div class="total"><span>TOTAL</span><span>${money(order.total)}</span></div><div class="line"></div><p class="center muted">¡Gracias por su compra!</p></section></body></html>`);
+    popup.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comprobantes ${escape(order.ticket)}</title><style>@page{size:80mm auto;margin:4mm}*{box-sizing:border-box}body{width:72mm;margin:0 auto;font:700 12px Arial,sans-serif;color:#111}.ticket{padding:2mm 0}.ticket+.ticket{break-before:page;page-break-before:always}.center{text-align:center}.order-number{text-align:center;font-size:16px;font-weight:800;margin-bottom:3px}.brand{font-weight:800;font-size:18px}.heading{font-size:15px;font-weight:800;text-align:center;margin:8px 0}.muted{color:#555;font-size:10px;line-height:1.5}.line{border-top:1px dashed #555;margin:9px 0}table{width:100%;border-collapse:collapse}td{padding:4px 0;vertical-align:top}td:last-child{text-align:right;white-space:nowrap}.total{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-weight:800;font-size:15px;margin-top:8px}.kitchen-list{padding-left:18px;margin:12px 0}.kitchen-list li{padding:6px 0;font-size:15px;font-weight:700}.notes{margin-top:12px;font-size:12px}</style></head><body><section class="ticket"><div class="order-number">PEDIDO ${escape(order.ticket)}</div><div class="center brand">${escape(data.businessName)}</div><div class="heading">COMANDA PARA COCINA</div>${serviceLine}<div class="center muted">${escape(data.branchName)}<br/>${new Date(order.date).toLocaleString('es-BO', { timeZone: 'America/La_Paz' })}<br/>Cliente: ${escape(order.customer || 'Mostrador')}</div><div class="line"></div><ul class="kitchen-list">${kitchenRows}</ul><div class="line"></div><p class="center muted">Preparar pedido · ${escape(order.ticket)}</p></section><section class="ticket"><div class="order-number">PEDIDO ${escape(order.ticket)}</div><div class="center brand">${escape(data.businessName)}</div>${serviceLine}<div class="center muted">${escape(data.branchName)}<br/>${new Date(order.date).toLocaleString('es-BO', { timeZone: 'America/La_Paz' })}<br/>Cliente: ${escape(order.customer || 'Mostrador')}</div><div class="line"></div><table>${rows}</table><div class="line"></div><div class="total"><span>TOTAL</span><span>${money(order.total)}</span></div><div class="line"></div><p class="center muted">¡Gracias por su compra!</p></section></body></html>`);
     popup.document.close();
     popup.onafterprint = () => popup.close();
     window.setTimeout(() => { if (!popup.closed) { popup.focus(); popup.print(); } }, 350);
@@ -253,6 +262,10 @@ export default function CashierApp() {
   }
 
   function openPaymentDialog() {
+    if (isInternalOrder) {
+      confirmPayment();
+      return;
+    }
     const mode = (editingOrder?.payment === 'Mixto' ? 'Mixto' : method) as PaymentMethod;
     setMethod(mode);
     setMixedPayment({ Efectivo: '', QR: '' });
@@ -318,21 +331,24 @@ export default function CashierApp() {
     : method === 'Efectivo' ? amountValue(cashGiven) >= total : Math.round(amountValue(digitalReceived) * 100) === Math.round(total * 100);
 
   function confirmPayment() {
-    if (!shift || !paymentMatchesTotal || !cart.length || busy) return;
+    if (!shift || (!isInternalOrder && !paymentMatchesTotal) || !cart.length || busy) return;
     const printWindow = window.open('', '_blank', 'width=520,height=760');
-    if (!printWindow) { setError('El navegador bloqueó la impresión. Permite ventanas emergentes para abrir el PDF de cocina y cliente.'); return; }
-    printWindow.document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Preparando comprobantes</title></head><body style="font:16px Arial;padding:32px">Preparando comprobantes de cocina y cliente…</body></html>');
+    if (!printWindow && !isInternalOrder) { setError('El navegador bloqueó la impresión. Permite ventanas emergentes para abrir el PDF de cocina y cliente.'); return; }
+    printWindow?.document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Preparando comprobantes</title></head><body style="font:16px Arial;padding:32px">Preparando comprobantes de cocina y cliente…</body></html>');
+    const input = { customer, service: orderService, items: cart, payments: isInternalOrder ? [] : paymentItems };
     const action = editingOrder
-      ? () => updateCashierOrder({ orderId: editingOrder.id, customer, items: cart.map(line => ({ productId: line.productId, quantity: line.quantity, customizations: line.customizations || [] })), payments: paymentItems })
-      : () => registerCashierSale({ shiftId: shift.id, customer, items: cart.map(line => ({ productId: line.productId, quantity: line.quantity, customizations: line.customizations || [] })), payments: paymentItems });
-    void submit(action, editingOrder ? 'Pedido actualizado.' : 'Venta registrada correctamente.', result => {
+      ? () => updateCashierOrder({ orderId: editingOrder.id, ...input })
+      : () => registerCashierSale({ shiftId: shift.id, ...input });
+    const success = editingOrder ? 'Pedido actualizado.' : isInternalOrder ? 'Consumo interno registrado sin cobro.' : 'Venta registrada correctamente.';
+    void submit(action, success, result => {
+      if (!printWindow) return;
       const orders = result.result?.data?.recentOrders || [];
-      const savedOrder = orders.find(order => order.id === result.orderId) || orders[0];
+      const savedOrder = orders.find(order => order.id === result.orderId);
       if (savedOrder) printTicket(savedOrder, printWindow);
       else { printWindow.close(); setError('El pedido se guardó, pero no pude preparar los comprobantes. Puedes reimprimirlos desde el historial.'); }
     }).then(ok => {
-      if (ok) { setPaymentOpen(false); setCart([]); setCustomer(''); setEditingOrderId(null); setSalesTab('history'); }
-      else if (!printWindow.closed) printWindow.close();
+      if (ok) { setPaymentOpen(false); setCart([]); setCustomer(''); setOrderService('Mesa'); setEditingOrderId(null); setSalesTab('history'); }
+      else if (printWindow && !printWindow.closed) printWindow.close();
     });
   }
 
@@ -458,7 +474,10 @@ export default function CashierApp() {
             <button className={salesTab === 'current' ? 'selected' : ''} onClick={() => setSalesTab('current')}><ShoppingBag size={19}/>Pedido actual{cart.length > 0 && <i>{cart.reduce((n, line) => n + line.quantity, 0)}</i>}</button>
             <button className={salesTab === 'history' ? 'selected' : ''} onClick={() => setSalesTab('history')}><History size={19}/>Historial del turno</button>
           </nav>
-          {salesTab === 'current' ? <section className="cashier-current-order"><div className="cashier-section-heading"><div><h2>{editingOrder ? `Editar ${editingOrder.ticket}` : 'Nuevo pedido'}</h2><p>{cart.reduce((n, line) => n + line.quantity, 0)} productos</p></div>{editingOrder && <button className="cashier-text-button" onClick={() => { setEditingOrderId(null); setCart([]); setCustomer(''); }} disabled={busy}>Cancelar edición</button>}</div><div className="cashier-cart-lines">{cartProducts.map(item => <article className="cashier-cart-line" key={item.id}><div className="cashier-line-info"><strong>{item.name}</strong><small>{money(item.onSale && item.salePrice != null ? item.salePrice : item.price)} c/u</small>{item.customizations.map((choice,index)=><small className="cashier-line-customization" key={index}>{index+1}. {choiceSummary(choice)}</small>)}</div><div className="cashier-quantity"><button onClick={() => changeQuantity(item.id,-1)} aria-label={`Quitar uno de ${item.name}`}><Minus size={13}/></button><span>{item.quantity}</span><button onClick={() => changeQuantity(item.id,1)} aria-label={`Agregar uno de ${item.name}`}><Plus size={13}/></button></div><strong className="cashier-line-total">{money(item.quantity*(item.onSale && item.salePrice != null ? item.salePrice : item.price))}</strong></article>)}{!cart.length && <div className="cashier-cart-empty"><ShoppingBag size={27}/><p>El pedido está vacío</p><small>Agrega platos desde el catálogo.</small></div>}</div><div className="cashier-checkout"><div className="cashier-total"><span>Total</span><strong>{money(total)}</strong></div><button className="button primary cashier-submit" disabled={!shift || !cart.length || busy} onClick={openPaymentDialog}><CircleDollarSign size={17}/>{editingOrder ? 'Continuar al pago' : 'Cobrar pedido'}</button></div></section> : <section className="cashier-shift-board"><div className="cashier-shift-summary"><article><small>COMPLETADAS</small><strong>{completedCount}</strong></article><article><small>ANULADAS</small><strong>{cancelledCount}</strong></article><article><small>TOTAL DEL TURNO</small><strong>{money(data.todayTotal)}</strong></article></div><section className="cashier-sold-list"><h3>🍗 Platos vendidos en este turno</h3>{soldProducts.slice(0,12).map(product => <div key={product.name}><strong>{product.name}</strong><span>{product.quantity} unid.</span><b>{money(product.subtotal)}</b></div>)}{!soldProducts.length && <p className="cashier-empty">Todavía no hay productos vendidos en este turno.</p>}</section><div className="cashier-history-tools"><div className="cashier-history-filters">{['Todos','Completadas','Anuladas'].map(filter => <button key={filter} className={historyFilter===filter?'selected':''} onClick={() => setHistoryFilter(filter)}>{filter}</button>)}</div><label><Search size={15}/><input value={historyQuery} onChange={event => setHistoryQuery(event.target.value)} placeholder="Buscar por cliente o ticket…" aria-label="Buscar pedidos del turno"/></label></div><div className="cashier-order-history">{filteredHistory.map(order => <article key={order.id} className={order.status==='Cancelado'?'cancelled':''}><div className="cashier-order-ticket"><strong>#{order.ticket.replace(/^R-0*/, '')}</strong><small>{new Date(order.date).toLocaleTimeString('es-BO',{timeZone:'America/La_Paz',hour:'2-digit',minute:'2-digit'})}</small></div><div className="cashier-order-description"><strong>{order.status==='Cancelado'?'Anulada':order.status==='Entregado'?'Completado':order.status}</strong><small>{order.customer || 'Cliente de mostrador'} · {order.payment}</small></div><b className="cashier-order-amount">{money(order.total)}</b><div className="cashier-order-actions">{order.status!=='Cancelado' && shift && <button title="Editar pedido" aria-label={`Editar ${order.ticket}`} disabled={busy} onClick={() => beginEdit(order)}><Pencil size={15}/></button>}<button title="Reimprimir ticket" aria-label={`Reimprimir ${order.ticket}`} onClick={() => printTicket(order)}><Printer size={15}/></button>{order.status!=='Cancelado' && shift && <button title="Anular pedido" aria-label={`Anular ${order.ticket}`} disabled={busy} onClick={() => { void submit(() => cancelCashierOrder(order.id),'Pedido anulado. Ya no cuenta en las ventas.',() => setHistoryFilter('Anuladas')); }}><Ban size={15}/></button>}</div></article>)}{!filteredHistory.length && <div className="cashier-empty">No hay pedidos que coincidan con este filtro.</div>}</div></section>}
+          {salesTab === 'current' ? <section className="cashier-current-order"><div className="cashier-section-heading"><div><h2>{editingOrder ? `Editar ${editingOrder.ticket}` : 'Nuevo pedido'}</h2><p>{cart.reduce((n, line) => n + line.quantity, 0)} productos</p></div>{editingOrder && <button className="cashier-text-button" onClick={() => { setEditingOrderId(null); setCart([]); setCustomer(''); setOrderService('Mesa'); }} disabled={busy}>Cancelar edición</button>}</div><div className="cashier-cart-lines">{cartProducts.map(item => <article className="cashier-cart-line" key={item.id}><div className="cashier-line-info"><strong>{item.name}</strong><small>{money(isInternalOrder ? 0 : item.onSale && item.salePrice != null ? item.salePrice : item.price)} c/u</small>{item.customizations.map((choice,index)=><small className="cashier-line-customization" key={index}>{index+1}. {choiceSummary(choice)}</small>)}</div><div className="cashier-quantity"><button onClick={() => changeQuantity(item.id,-1)} aria-label={`Quitar uno de ${item.name}`}><Minus size={13}/></button><span>{item.quantity}</span><button onClick={() => changeQuantity(item.id,1)} aria-label={`Agregar uno de ${item.name}`}><Plus size={13}/></button></div><strong className="cashier-line-total">{money(isInternalOrder ? 0 : item.quantity * (item.onSale && item.salePrice != null ? item.salePrice : item.price))}</strong></article>)}{!cart.length && <div className="cashier-cart-empty"><ShoppingBag size={27}/><p>El pedido está vacío</p><small>Agrega platos desde el catálogo.</small></div>}</div><div className="cashier-checkout"><div className="cashier-order-service-options" role="group" aria-label="Tipo de pedido">{orderServices.map(service => (
+            <button type="button" key={service} className={service === orderService ? 'selected' : ''} aria-pressed={service === orderService}
+              disabled={busy || serviceLocked(service)} onClick={() => setOrderService(service)}>{service}</button>
+          ))}</div><div className="cashier-total"><span>Total</span><strong>{money(total)}</strong></div><button className="button primary cashier-submit" disabled={!shift || !cart.length || busy} onClick={openPaymentDialog}><CircleDollarSign size={17}/>{isInternalOrder ? (editingOrder ? 'Guardar consumo interno' : 'Registrar consumo interno') : editingOrder ? 'Continuar al pago' : 'Cobrar pedido'}</button></div></section> : <section className="cashier-shift-board"><div className="cashier-shift-summary"><article><small>COMPLETADAS</small><strong>{completedCount}</strong></article><article><small>ANULADAS</small><strong>{cancelledCount}</strong></article><article><small>TOTAL DEL TURNO</small><strong>{money(data.todayTotal)}</strong></article></div><section className="cashier-sold-list"><h3>🍗 Platos vendidos en este turno</h3>{soldProducts.slice(0,12).map(product => <div key={product.name}><strong>{product.name}</strong><span>{product.quantity} unid.</span><b>{money(product.subtotal)}</b></div>)}{!soldProducts.length && <p className="cashier-empty">Todavía no hay productos vendidos en este turno.</p>}</section><div className="cashier-history-tools"><div className="cashier-history-filters">{['Todos','Completadas','Anuladas'].map(filter => <button key={filter} className={historyFilter===filter?'selected':''} onClick={() => setHistoryFilter(filter)}>{filter}</button>)}</div><label><Search size={15}/><input value={historyQuery} onChange={event => setHistoryQuery(event.target.value)} placeholder="Buscar por cliente o ticket…" aria-label="Buscar pedidos del turno"/></label></div><div className="cashier-order-history">{filteredHistory.map(order => <article key={order.id} className={order.status==='Cancelado'?'cancelled':''}><div className="cashier-order-ticket"><strong>#{order.ticket.replace(/^R-0*/, '')}</strong><small>{new Date(order.date).toLocaleTimeString('es-BO',{timeZone:'America/La_Paz',hour:'2-digit',minute:'2-digit'})}</small></div><div className="cashier-order-description"><strong>{order.status==='Cancelado'?'Anulada':order.status==='Entregado'?'Completado':order.status}</strong><small>{order.customer || 'Cliente de mostrador'} · {[order.service, order.service === 'Consumo interno' ? 'Sin cobro' : order.payment].filter(Boolean).join(' · ')}</small></div><b className="cashier-order-amount">{money(order.total)}</b><div className="cashier-order-actions">{order.status!=='Cancelado' && shift && <button title="Editar pedido" aria-label={`Editar ${order.ticket}`} disabled={busy} onClick={() => beginEdit(order)}><Pencil size={15}/></button>}<button title="Reimprimir ticket" aria-label={`Reimprimir ${order.ticket}`} onClick={() => printTicket(order)}><Printer size={15}/></button>{order.status!=='Cancelado' && shift && <button title="Anular pedido" aria-label={`Anular ${order.ticket}`} disabled={busy} onClick={() => { void submit(() => cancelCashierOrder(order.id),'Pedido anulado. Ya no cuenta en las ventas.',() => setHistoryFilter('Anuladas')); }}><Ban size={15}/></button>}</div></article>)}{!filteredHistory.length && <div className="cashier-empty">No hay pedidos que coincidan con este filtro.</div>}</div></section>}
         </aside>
       </div>
     </>}
@@ -539,9 +558,15 @@ export default function CashierApp() {
               ))}
             </div>
           </section>
-          <footer>
+          <footer className="cashier-order-service-footer">
             <button type="button" className="cashier-payment-cancel" onClick={() => setCustomizingProductId(null)}>Cancelar</button>
-            <button type="button" className="cashier-payment-confirm" onClick={addChickenChoice} disabled={!canAddChicken}><Plus size={17}/>Agregar al pedido</button>
+            <div className="cashier-order-service-options" role="group" aria-label="Agregar al pedido según el tipo de servicio">
+              {orderServices.map(service => (
+                <button type="button" key={service} className="cashier-payment-confirm"
+                  disabled={!canAddChicken || serviceLocked(service)}
+                  onClick={() => addChickenChoice(service)}>{service}</button>
+              ))}
+            </div>
           </footer>
         </section>
       </div>

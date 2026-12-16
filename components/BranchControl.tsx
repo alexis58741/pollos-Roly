@@ -37,7 +37,7 @@ export default function BranchControl({ data, saving, mutate }: { data: Data; sa
   const branchSummaries = useMemo(() => branches.map(branch => {
     const openShifts = data.shifts.filter(shift => shift.branch === branch.id && !shift.closedAt).sort((a, b) => b.openedAt.localeCompare(a.openedAt));
     const todayOrders = data.orders.filter(order => order.branch === branch.id && localDate(new Date(order.date)) === dateToday);
-    const validOrders = todayOrders.filter(order => order.status !== 'Cancelado');
+    const validOrders = todayOrders.filter(order => order.status !== 'Cancelado' && order.payment !== 'Consumo interno');
     const sales = validOrders.reduce((total, order) => total + order.total, 0);
     const items = data.stock.filter(item => item.branch === branch.id).map(item => ({ name: item.name, quantity: item.quantity, minimum: item.minimum, unit: item.unit }));
     const snackItems = data.snackStocks.filter(item => item.branch === branch.id).map(item => ({ name: data.products.find(product => product.id === item.product)?.name || 'Snack', quantity: item.quantity, minimum: item.minimum, unit: 'unid.' }));
@@ -46,7 +46,7 @@ export default function BranchControl({ data, saving, mutate }: { data: Data; sa
     const activeStaff = data.users.filter(user => user.branch === branch.id && user.active);
     const movements = data.cashMovements.filter(movement => openShifts.some(shift => shift.id === movement.shift)).sort((a, b) => b.date.localeCompare(a.date));
     const openCash = openShifts.map(shift => {
-      const shiftOrders = data.orders.filter(order => order.shift === shift.id && order.status !== 'Cancelado');
+      const shiftOrders = data.orders.filter(order => order.shift === shift.id && order.status !== 'Cancelado' && order.payment !== 'Consumo interno');
       const cashSales = shiftOrders.reduce((sum, order) => sum + (order.payments?.length ? order.payments.filter(payment => payment.method.toLowerCase() === 'efectivo').reduce((subtotal, payment) => subtotal + payment.amount, 0) : order.payment.toLowerCase() === 'efectivo' ? order.total : 0), 0);
       const shiftMovements = movements.filter(movement => movement.shift === shift.id);
       const cashIn = shiftMovements.filter(movement => movement.type.toLowerCase().includes('ingreso')).reduce((sum, movement) => sum + movement.amount, 0);

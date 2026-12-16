@@ -179,7 +179,7 @@ export default function AdminModules({ section, data, saving, update, mutate, no
   const invalidRange = Boolean(from && to && from > to);
   const filteredShifts = data.shifts.filter(s => scoped({ branch: s.branch, date: s.openedAt }) && branchName(s.branch).toLowerCase().includes(query.toLowerCase()));
   const exportRows = () => { csvDownload(`pollos-roly-${section}-${localDate()}`, headers, rows.map(r => r.raw)); notify('Reporte exportado'); };
-  const orders = data.orders.filter(scoped).filter(o => o.status !== 'Cancelado');
+  const orders = data.orders.filter(scoped).filter(o => o.status !== 'Cancelado' && o.payment !== 'Consumo interno');
   const sales = orders.reduce((s, o) => s + o.total, 0);
   const registeredPurchases = data.purchases.filter(scoped).filter(p => p.status === 'Registrada');
   const registeredPurchaseGroups = groupPurchases(registeredPurchases);
