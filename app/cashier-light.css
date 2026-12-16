@@ -187,11 +187,33 @@
 .cashier-payment-warning{border-color:#fecaca;background:#fef2f2;color:#b42318}
 .cashier-chicken-dialog p,.cashier-choice-heading small,.cashier-chicken-preview small{color:#667085}
 .cashier-choice-group,.cashier-chicken-preview{border-color:#e5e7eb;background:#fff}
+.cashier-choice-divider{background:#e5e7eb}
+.cashier-piece-heading>b{color:#e30613}
+.cashier-piece-options button:disabled{opacity:.38}
 .cashier-stock-note{color:#667085}
 .cashier-choice-heading strong,.cashier-chicken-preview span{color:#111827}
 .cashier-choice-options button{border-color:#e5e7eb;background:#fff;color:#344054}
 .cashier-choice-options button.selected{border-color:#e30613;background:#fff1f0;color:#c9000b}
 .cashier-complete-choice{color:#c9000b}
+.cashier-payment-redesign .cashier-payment-customer{color:#475467}
+.cashier-payment-redesign .cashier-payment-customer input{border-color:#d0d5dd;background:#fff;color:#101828}
+.cashier-payment-mix-status{border-color:#bfdbfe;background:#eff6ff;color:#1d4ed8}
+.cashier-payment-mix-status small{color:#475467}
+.cashier-payment-method-order>span{color:#667085}
+.cashier-payment-method-order button{border-color:#e5e7eb;background:#fff;color:#344054}
+.cashier-payment-method-order button.active{border-color:#e30613;color:#c9000b}
+.cashier-payment-split-summary>div{border-color:#e5e7eb;background:#f9fafb}
+.cashier-payment-split-summary span{color:#667085}
+.cashier-payment-split-summary strong{color:#e30613}
+.cashier-payment-redesign .cashier-payment-split-fields label,.cashier-payment-single-amount{border-color:#e5e7eb;background:#f9fafb;color:#475467}
+.cashier-payment-redesign .cashier-payment-split-fields input,.cashier-payment-single-amount input{color:#111827}
+.cashier-payment-redesign .cashier-payment-split-fields label.active,.cashier-payment-single-amount.active{border-color:#e30613;box-shadow:0 0 0 2px #e3061318}
+.cashier-payment-validity{border-color:#fecaca;background:#fef2f2;color:#b42318}
+.cashier-payment-validity.valid{border-color:#bbf7d0;background:#f0fdf4;color:#15803d}
+.cashier-payment-pad-actions button{border-color:#fed7aa;background:#fff7ed;color:#c2410c}
+.cashier-payment-change{border-color:#e5e7eb;color:#667085}
+.cashier-payment-change strong{color:#111827}
+.cashier-payment-redesign>footer{border-color:#e5e7eb}
 
 /* Apertura de caja: misma cabecera horizontal y lenguaje visual claro. */
 .cashier-page.is-opening{background:#f8f9fb;color:#111827}
