@@ -376,29 +376,35 @@
   outline-offset:-2px;
 }
 
-.cashier-sales-page .cashier-order-history article.cancelled {
+.cashier-page.cashier-light-mode.cashier-sales-page .cashier-order-history {
+  background:#fff;
+  color:#000;
+}
+
+.cashier-page.cashier-light-mode.cashier-sales-page:not(.is-opening) .cashier-order-history article.cancelled {
   opacity:1;
 }
 
-.cashier-sales-page .cashier-order-history :is(.cashier-order-ticket,.cashier-order-description) strong {
+.cashier-page.cashier-light-mode.cashier-sales-page .cashier-order-history :is(.cashier-order-ticket,.cashier-order-description) strong {
+  color:#000 !important;
   font-size:12px;
   font-weight:800;
 }
 
-.cashier-sales-page .cashier-order-history :is(.cashier-order-ticket,.cashier-order-description) small {
-  color:#475467;
+.cashier-page.cashier-light-mode.cashier-sales-page .cashier-order-history :is(.cashier-order-ticket,.cashier-order-description) small {
+  color:#111827 !important;
   font-size:11px;
   font-weight:650;
   line-height:1.45;
 }
 
-.cashier-sales-page .cashier-order-history .cashier-order-description small {
+.cashier-page.cashier-light-mode.cashier-sales-page .cashier-order-history .cashier-order-description small {
   white-space:normal;
   overflow-wrap:anywhere;
 }
 
-.cashier-sales-page .cashier-order-history article > .cashier-order-amount {
-  color:#111827;
+.cashier-page.cashier-light-mode.cashier-sales-page .cashier-order-history article > .cashier-order-amount {
+  color:#000 !important;
   font-size:13px;
   font-weight:800;
 }
@@ -412,8 +418,8 @@
   color:#b8c2d0;
 }
 
-.cashier-sales-page .cashier-order-history article.cancelled .cashier-order-description strong {
-  color:#b42318;
+.cashier-sales-page.cashier-light-mode .cashier-order-history article.cancelled .cashier-order-description strong {
+  color:#b42318 !important;
 }
 
 .cashier-sales-page:not(.cashier-light-mode) .cashier-order-history article.cancelled .cashier-order-description strong {
