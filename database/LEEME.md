@@ -157,6 +157,8 @@ Después, ejecuta `43_presas_por_tipo_de_cuarto.sql` para validar las presas seg
 
 `44_presas_pollo_entero_y_medio.sql` permite seleccionar de una a cuatro presas distintas en ambos platos, con Brasa o Broaster por presa. Aplica esta migración después de la 43.
 
+Aplica después `45_ocho_presas_pollo_entero.sql`. El cajero pide dos alas, dos pechugas, dos piernas y dos contras por pollo entero. Cada unidad se descuenta del inventario de su preparación. Los pedidos anteriores siguen disponibles.
+
 Para ingresar medios pollos al stock, ejecuta `33_medios_pollos.sql` después de la migración 32. Acepta cantidades en pasos de 0,5: cada pollo suma 2 de cada presa y cada medio pollo suma 1 de cada presa en la preparación elegida.
 
 Si una marcación posterior a la hora más tolerancia aparece como **A tiempo** o sin multa, ejecuta `34_reparar_multas_asistencia.sql` después de las migraciones 29 y 30. Reinstala el disparador de asistencia, repara multas pendientes en cero y crea multas faltantes para tardanzas históricas cuando el empleado ya tenga un pago diario configurado. El administrador calcula también los minutos y el monto en pantalla a partir de la hora, tolerancia y tarifa diaria.

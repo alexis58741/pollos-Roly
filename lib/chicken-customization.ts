@@ -13,11 +13,12 @@ export const chickenPreparations = ['Broaster', 'Brasa'] as const;
 
 type ChickenPieceType = 'leg_thigh' | 'breast_wing' | 'all';
 const quarterPrefix = /^\s*(?:1\s*\/\s*4|cuarto)\b/i;
-const wholeOrHalfChicken = /^\s*(?:pollo\s+(?:entero|medio)|(?:entero|medio)\s+pollo|1\s*\/\s*2\s*pollo)\b/i;
+const wholeChicken = /^\s*(?:pollo\s+entero|entero\s+pollo)\b/i;
+const halfChicken = /^\s*(?:pollo\s+medio|medio\s+pollo|1\s*\/\s*2\s*pollo)\b/i;
 const allChickenPieces: readonly ChickenPiece[] = ['Pechuga', 'Pierna', 'Ala', 'Contra'];
 
 export function chickenPiecesFor(name: string, type: ChickenPieceType): readonly ChickenPiece[] {
-  if (wholeOrHalfChicken.test(name)) return allChickenPieces;
+  if (wholeChicken.test(name) || halfChicken.test(name)) return allChickenPieces;
   if (quarterPrefix.test(name)) {
     if (/\bmixto\b/i.test(name)) return allChickenPieces;
     if (/\b(?:pierna|contra)\b/i.test(name)) return ['Pierna', 'Contra'];
@@ -32,9 +33,10 @@ export function chickenPiecesFor(name: string, type: ChickenPieceType): readonly
 }
 
 export function chickenPieceLimits(name: string, options: readonly ChickenPiece[]) {
-  if (wholeOrHalfChicken.test(name)) return { min: 1, max: options.length };
+  if (wholeChicken.test(name)) return { min: 8, max: 8, perPiece: 2 };
+  if (halfChicken.test(name)) return { min: 1, max: options.length, perPiece: 1 };
   const count = quarterPrefix.test(name) ? Math.min(2, options.length) : 1;
-  return { min: count, max: count };
+  return { min: count, max: count, perPiece: 1 };
 }
 
 export function customizationLabel(choice: ChickenCustomization) {

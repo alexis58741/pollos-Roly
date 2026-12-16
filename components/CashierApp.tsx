@@ -123,7 +123,7 @@ export default function CashierApp() {
   const editingOrder = data?.recentOrders.find(order => order.id === editingOrderId);
   const customizingProduct = data?.products.find(product => product.id === customizingProductId);
   const availableCuts = customizingProduct ? chickenPiecesFor(customizingProduct.name, customizingProduct.pieceType) : [];
-  const { min: minCuts, max: maxCuts } = chickenPieceLimits(customizingProduct?.name ?? '', availableCuts);
+  const { min: minCuts, max: maxCuts, perPiece } = chickenPieceLimits(customizingProduct?.name ?? '', availableCuts);
   const canAddChicken = selectedCuts.length >= minCuts && selectedCuts.length <= maxCuts;
 
   function openChickenCustomization(product: CashierProduct) {
@@ -139,6 +139,21 @@ export default function CashierApp() {
       if (previous.preparation === cut.preparation) return current.filter(item => item !== previous);
       return current.map(item => item === previous ? cut : item);
     });
+  }
+
+  function changeCutQuantity(cut: ChickenCut, amount: -1 | 1) {
+    setSelectedCuts(current => {
+      if (amount > 0) {
+        const pieceCount = current.filter(item => item.piece === cut.piece).length;
+        return pieceCount < perPiece ? [...current, cut] : current;
+      }
+      const index = current.findIndex(item => item.piece === cut.piece && item.preparation === cut.preparation);
+      return index < 0 ? current : current.filter((_, position) => position !== index);
+    });
+  }
+
+  function chooseWholeChicken(preparation: ChickenCut['preparation']) {
+    setSelectedCuts(availableCuts.flatMap(piece => [{ piece, preparation }, { piece, preparation }]));
   }
 
   function add(productId: string) {
@@ -342,7 +357,7 @@ export default function CashierApp() {
     <footer className="cashier-footer">{data.businessName} · Punto de venta · {data.branchName}</footer>
   </main>;
 
-  return <main className={`cashier-page ${lightMode ? 'cashier-light-mode' : ''}`}>
+  return <main className={`cashier-page ${panel === 'venta' ? 'cashier-sales-page' : ''} ${lightMode ? 'cashier-light-mode' : ''}`}>
     {header}
     <BeverageAlerts products={data.products} branches={alertBranches} onTransferred={() => { void refresh(); }} />
     {noticeOverlay}
@@ -350,7 +365,7 @@ export default function CashierApp() {
     {panel === 'venta' && <>
       <div className="cashier-sales-heading"><div className="cashier-sales-heading-art" aria-hidden="true" /><div className="cashier-sales-title"><p className="eyebrow">PUNTO DE VENTA <span>›</span> {data.branchName}</p><span className="cashier-sales-title-icon"><ShoppingBag size={24}/></span><div><h1>Ventas</h1><p>Registra pedidos y gestiona tus ventas.</p></div></div><div><button className="button cashier-stock-open-button" onClick={() => setChickenStockOpen(true)}><Drumstick size={16}/>Agregar pollos</button><button className="button cashier-refresh" onClick={() => void refresh()} disabled={busy}><RefreshCw size={15}/>Actualizar</button><button className="button primary cashier-close-shortcut" onClick={() => setPanel('caja')}><Wallet size={16}/>Cerrar caja</button></div></div>
       <div className="cashier-sales-layout">
-        <section className="cashier-catalog"><div className="cashier-catalog-heading"><div><h2><Package size={20}/>Productos</h2><p>Selecciona productos para el pedido actual.</p></div><span className="cashier-count"><Package size={15}/>{products.length}</span></div><div className="cashier-catalog-tools"><label className="cashier-search"><Search size={17}/><input value={productQuery} onChange={event => setProductQuery(event.target.value)} placeholder="Buscar producto..." aria-label="Buscar producto" /></label><div className="cashier-categories">{categories.map(item => { const normalized = item.toLocaleLowerCase('es'); const CategoryIcon = item === 'Todos' ? Grid2X2 : normalized.includes('pollo') ? Drumstick : normalized.includes('snack') ? Popcorn : normalized.includes('bebida') ? CupSoda : ConciergeBell; return <button key={item} className={category === item ? 'selected' : ''} onClick={() => setCategory(item)}><CategoryIcon size={16}/>{item}</button>; })}</div></div><div className="cashier-product-grid">{products.map(product => { const price = product.onSale && product.salePrice != null ? product.salePrice : product.price; const inOrder = editingOrder?.lines.find(line => line.productId === product.id)?.quantity || 0; const outOfStock = product.tracksStock && (product.stock || 0) + inOrder < 1; const qty = cart.find(line => line.productId === product.id)?.quantity || 0; return <button className="cashier-product" key={product.id} disabled={!shift || outOfStock || busy} onClick={() => add(product.id)}><span className="cashier-product-photo">{product.photoPath ? <img src={productPhotoUrl(product.photoPath)} alt=""/> : <ChefHat size={25}/>}</span><span className="cashier-product-info"><strong>{product.name}</strong><small>{product.category}{product.tracksStock ? ` · ${product.stock} disp.` : ''}</small><b>{money(price)}</b></span>{qty > 0 && <span className="cashier-product-qty">{qty}</span>}<span className="cashier-add"><Plus size={16}/></span></button>; })}{!products.length && <div className="cashier-empty">No hay productos activos que coincidan con la búsqueda.</div>}</div></section>
+        <section className="cashier-catalog"><div className="cashier-catalog-heading"><div><h2><Package size={20}/>Productos</h2><p>Selecciona productos para el pedido actual.</p></div><span className="cashier-count"><Package size={15}/>{products.length}</span></div><div className="cashier-catalog-tools"><label className="cashier-search"><Search size={17}/><input value={productQuery} onChange={event => setProductQuery(event.target.value)} placeholder="Buscar producto..." aria-label="Buscar producto" /></label><div className="cashier-categories">{categories.map(item => { const normalized = item.toLocaleLowerCase('es'); const CategoryIcon = item === 'Todos' ? Grid2X2 : normalized.includes('pollo') ? Drumstick : normalized.includes('snack') ? Popcorn : normalized.includes('bebida') ? CupSoda : ConciergeBell; return <button key={item} className={category === item ? 'selected' : ''} onClick={() => setCategory(item)}><CategoryIcon size={16}/>{item}</button>; })}</div></div><div className="cashier-product-grid" role="region" aria-label="Lista de productos" tabIndex={0}>{products.map(product => { const price = product.onSale && product.salePrice != null ? product.salePrice : product.price; const inOrder = editingOrder?.lines.find(line => line.productId === product.id)?.quantity || 0; const outOfStock = product.tracksStock && (product.stock || 0) + inOrder < 1; const qty = cart.find(line => line.productId === product.id)?.quantity || 0; return <button className="cashier-product" key={product.id} disabled={!shift || outOfStock || busy} onClick={() => add(product.id)}><span className="cashier-product-photo">{product.photoPath ? <img src={productPhotoUrl(product.photoPath)} alt=""/> : <ChefHat size={25}/>}</span><span className="cashier-product-info"><strong>{product.name}</strong><small>{product.category}{product.tracksStock ? ` · ${product.stock} disp.` : ''}</small><b>{money(price)}</b></span>{qty > 0 && <span className="cashier-product-qty">{qty}</span>}<span className="cashier-add"><Plus size={16}/></span></button>; })}{!products.length && <div className="cashier-empty">No hay productos activos que coincidan con la búsqueda.</div>}</div></section>
         <aside className="cashier-sales-side">
           <nav className="cashier-sales-tabs" aria-label="Pedido e historial del turno">
             <button className={salesTab === 'current' ? 'selected' : ''} onClick={() => setSalesTab('current')}><ShoppingBag size={19}/>Pedido actual{cart.length > 0 && <i>{cart.reduce((n, line) => n + line.quantity, 0)}</i>}</button>
@@ -380,15 +395,37 @@ export default function CashierApp() {
               <Drumstick size={18}/>
               <div>
                 <strong>Elige las presas</strong>
-                <small>{maxCuts > 2 ? 'Puedes seleccionar hasta cuatro presas.' : minCuts === 2 ? 'Selecciona dos presas para el cuarto.' : 'Selecciona una presa.'}</small>
+                <small>{perPiece === 2 ? 'Elige dos de cada tipo para completar las ocho presas.' : maxCuts > 2 ? 'Puedes seleccionar hasta cuatro presas.' : minCuts === 2 ? 'Selecciona dos presas para el cuarto.' : 'Selecciona una presa.'}</small>
               </div>
               <b aria-live="polite">{selectedCuts.length}/{maxCuts}</b>
             </div>
+            {perPiece === 2 && <div className="cashier-whole-preparations">
+              <button type="button" onClick={() => chooseWholeChicken('Broaster')}>Todo Broaster</button>
+              <button type="button" onClick={() => chooseWholeChicken('Brasa')}>Todo Brasa</button>
+            </div>}
             <div className="cashier-cut-options">
               {availableCuts.flatMap(piece => chickenPreparations.map(preparation => {
                 const selected = selectedCuts.find(cut => cut.piece === piece);
                 const pressed = selected?.preparation === preparation;
                 const Icon = preparation === 'Brasa' ? Flame : Drumstick;
+                if (perPiece === 2) {
+                  const chosenForPiece = selectedCuts.filter(cut => cut.piece === piece);
+                  const count = chosenForPiece.filter(cut => cut.preparation === preparation).length;
+                  const cut = { piece, preparation };
+                  return (
+                    <div className={`cashier-cut-stepper ${count > 0 ? 'selected' : ''}`} key={piece + preparation}>
+                      <button type="button" className="cashier-cut-name" disabled={chosenForPiece.length >= perPiece}
+                        onClick={() => changeCutQuantity(cut, 1)} aria-label={`Agregar ${piece} ${preparation}`}>
+                        <Icon size={16}/><span>{piece} {preparation}</span><Plus className="cashier-cut-increment" size={13}/>
+                      </button>
+                      <div className="cashier-cut-count">
+                        <button type="button" disabled={count === 0} onClick={() => changeCutQuantity(cut, -1)}
+                          aria-label={`Quitar ${piece} ${preparation}`}><Minus size={13}/></button>
+                        <span aria-label={`${count} de ${piece} ${preparation}`}>{count}</span>
+                      </div>
+                    </div>
+                  );
+                }
                 return (
                   <button type="button" key={piece + preparation} className={pressed ? 'selected' : ''} aria-pressed={pressed}
                     disabled={!selected && selectedCuts.length >= maxCuts} onClick={() => toggleCut({ piece, preparation })}>

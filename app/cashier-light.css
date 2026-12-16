@@ -191,6 +191,9 @@
 .cashier-cut-options button{border-color:#e5e7eb;background:#f9fafb;color:#344054}
 .cashier-cut-options button svg{color:#c2410c}
 .cashier-cut-options button.selected{border-color:#e30613;background:#fff1f0;color:#b0000a}
+.cashier-whole-preparations button{border-color:#e30613;color:#b0000a}
+.cashier-cut-stepper{border-color:#e5e7eb;background:#f9fafb;color:#344054}
+.cashier-cut-stepper.selected{border-color:#e30613;background:#fff1f0}
 .cashier-choice-heading strong{color:#111827}
 .cashier-complete-choice{color:#c9000b}
 .cashier-payment-redesign .cashier-payment-customer{color:#475467}
@@ -298,4 +301,160 @@
   .cashier-page.is-opening .cashier-open-card h1{font-size:30px}
   .cashier-page.is-opening .cashier-open-description{font-size:13px}
   .cashier-page.is-opening .cashier-open-backdrop-art{display:none}
+}
+
+/* La pantalla de ventas queda fija y el catálogo desplaza sus propias tarjetas. */
+.cashier-page.cashier-sales-page {
+  display:flex;
+  flex-direction:column;
+  height:100dvh;
+  min-height:0;
+  overflow:clip;
+}
+
+.cashier-sales-page > .cashier-header,
+.cashier-sales-page > .cashier-sales-heading,
+.cashier-sales-page > .cashier-footer {
+  flex:none;
+}
+
+.cashier-sales-page > :is(.beverage-alerts,.cashier-alert) {
+  flex:0 0 auto;
+  max-height:15dvh;
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+
+.cashier-sales-page:not(.is-opening) .cashier-sales-layout {
+  flex:1 1 0;
+  min-height:0;
+  grid-template-rows:minmax(0,1fr);
+}
+
+.cashier-sales-page .cashier-sales-layout > .cashier-catalog {
+  display:grid;
+  grid-template-rows:auto auto minmax(0,1fr);
+  min-height:0;
+  overflow:hidden;
+}
+
+.cashier-sales-page .cashier-product-grid {
+  align-content:start;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  padding:3px 4px 4px;
+}
+
+.cashier-sales-page .cashier-product-grid:focus-visible {
+  outline-offset:-2px;
+}
+
+.cashier-sales-page:not(.is-opening) .cashier-sales-side {
+  min-height:0;
+  max-height:none;
+}
+
+.cashier-sales-page:not(.is-opening) .cashier-shift-board,
+.cashier-sales-page:not(.is-opening) .cashier-current-order {
+  flex:1 1 0;
+  overscroll-behavior:contain;
+}
+
+.cashier-sales-page:not(.is-opening) .cashier-current-order {
+  overflow:hidden;
+}
+
+.cashier-sales-page .cashier-current-order > :is(.cashier-section-heading,.cashier-checkout) {
+  flex:none;
+}
+
+.cashier-sales-page:not(.is-opening) .cashier-current-order .cashier-cart-lines {
+  min-height:0;
+  flex:1 1 auto;
+  overscroll-behavior:contain;
+}
+
+.cashier-sales-page > .cashier-footer {
+  padding:8px 0 0;
+}
+
+@media (max-width:900px) {
+  .cashier-sales-page:not(.is-opening) .cashier-sales-layout {
+    gap:10px;
+    grid-template-rows:minmax(0,1.15fr) minmax(0,1fr);
+  }
+
+  .cashier-sales-page > .cashier-footer {
+    display:none;
+  }
+}
+
+@media (max-width:600px), (max-height:620px) {
+  .cashier-sales-page:not(.is-opening) .cashier-sales-heading {
+    align-items:center;
+    min-height:58px;
+    margin-bottom:8px;
+  }
+
+  .cashier-sales-page .cashier-sales-title div p,
+  .cashier-sales-page .cashier-catalog-heading p,
+  .cashier-sales-page > .cashier-footer {
+    display:none;
+  }
+
+  .cashier-sales-page:not(.is-opening) .cashier-catalog-tools {
+    gap:5px;
+    margin:6px 0;
+  }
+
+  .cashier-sales-page:not(.is-opening) .cashier-sales-layout .cashier-search {
+    display:flex;
+    flex-direction:row;
+    min-height:36px;
+  }
+
+  .cashier-sales-page:not(.is-opening) .cashier-sales-side,
+  .cashier-sales-page:not(.is-opening) .cashier-current-order {
+    gap:5px;
+  }
+
+  .cashier-sales-page .cashier-checkout {
+    padding-top:4px;
+  }
+
+  .cashier-sales-page .cashier-checkout .cashier-total {
+    margin:4px 0;
+  }
+}
+
+@media (max-width:420px) {
+  .cashier-sales-page:not(.is-opening) .cashier-sales-heading {
+    flex-wrap:wrap;
+  }
+
+  .cashier-sales-page .cashier-sales-title-icon {
+    display:none;
+  }
+
+  .cashier-sales-page:not(.is-opening) .cashier-sales-title {
+    grid-template-columns:1fr;
+  }
+
+  .cashier-sales-page .cashier-sales-title > .eyebrow {
+    grid-column:1;
+    margin-bottom:2px;
+  }
+
+  .cashier-sales-page:not(.is-opening) .cashier-sales-heading .cashier-stock-open-button {
+    padding:8px;
+    font-size:9px;
+  }
+}
+
+@media (min-width:540px) and (max-width:900px) and (max-height:620px) {
+  .cashier-sales-page:not(.is-opening) .cashier-sales-layout {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr);
+  }
 }

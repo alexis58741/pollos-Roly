@@ -183,6 +183,20 @@
 .cashier-cut-options button svg{flex:none;color:#ff9857}
 .cashier-cut-options button.selected{border-color:#ff6a46;background:#501c1d}
 .cashier-cut-options button:disabled{opacity:.45}
+.cashier-whole-preparations{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}
+.cashier-whole-preparations button{min-height:36px;border:1px solid #ff9857;border-radius:9px;color:#ffb681;font-size:12px;font-weight:750}
+.cashier-cut-stepper{display:flex;min-width:0;border:1px solid #465057;border-radius:9px;background:#1d2429}
+.cashier-cut-stepper.selected{border-color:#ff6a46;background:#501c1d}
+.cashier-cut-options .cashier-cut-stepper button{border:0;background:none}
+.cashier-cut-options .cashier-cut-name{flex:1;overflow-wrap:anywhere}
+.cashier-cut-options .cashier-cut-increment{margin-left:auto}
+.cashier-cut-count{display:flex;align-items:center;gap:3px;padding-right:7px;font-weight:750}
+.cashier-cut-options .cashier-cut-count button{min-height:32px;padding:0 4px}
+@media(max-width:420px){
+  .cashier-cut-options .cashier-cut-name{gap:4px;padding:6px;font-size:10px}
+  .cashier-cut-options .cashier-cut-name svg:first-child{display:none}
+  .cashier-cut-count{gap:0;padding-right:4px}
+}
 .cashier-chicken-dialog>footer button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:9px;font-weight:750}
 @media(max-width:600px){
   .cashier-chicken-overlay{align-items:end;padding:0}
