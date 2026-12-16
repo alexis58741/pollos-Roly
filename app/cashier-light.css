@@ -50,6 +50,10 @@
 .cashier-page:not(.is-opening) .cashier-sales-title-icon{width:48px;height:48px;border:0;border-radius:13px;background:#fee2e2;color:#e30613;box-shadow:none}
 .cashier-page:not(.is-opening) .cashier-sales-title h1,.cashier-page:not(.is-opening) .cashier-cash-heading h1{color:#111827;font-size:28px}
 .cashier-page:not(.is-opening) .cashier-sales-title div p{color:#667085}
+.cashier-page:not(.is-opening):not(.cashier-light-mode) .cashier-sales-title h1,
+.cashier-page:not(.is-opening):not(.cashier-light-mode) .cashier-cash-heading h1{color:#f3f4f6}
+.cashier-page:not(.is-opening):not(.cashier-light-mode) .cashier-sales-title div p{color:#b8c2d0}
+.cashier-page:not(.is-opening):not(.cashier-light-mode) .cashier-sales-title>.eyebrow{color:#ff747d}
 .cashier-page:not(.is-opening) .cashier-sales-heading>div:last-child{position:relative;z-index:1}
 .cashier-page:not(.is-opening) .cashier-refresh{border-color:#e5e7eb;background:#fff;color:#344054}
 .cashier-page:not(.is-opening) .cashier-refresh:hover{background:#f9fafb}
