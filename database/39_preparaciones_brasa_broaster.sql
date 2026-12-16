@@ -1,5 +1,5 @@
--- Añade Brasa y A la plancha a la personalización de presas.
--- Estas dos preparaciones y Espiedo descuentan del inventario Espiedo;
+-- Habilita Brasa en el cajero; Broaster conserva su inventario separado.
+-- Brasa usa las columnas históricas espiedo_* del inventario;
 -- Broaster continúa descontando de su inventario independiente.
 begin;
 
@@ -35,8 +35,8 @@ begin
        (v_producto.tipo_presas='leg_thigh' and v_presa not in ('Pierna','Contra')) then
       raise exception 'La presa elegida no está disponible para este producto.';
     end if;
-    if v_preparacion is null or v_preparacion not in ('Brasa','A la plancha','Espiedo','Broaster') then
-      raise exception 'Selecciona Brasa, A la plancha, Espiedo o Broaster.';
+    if v_preparacion is null or v_preparacion not in ('Brasa','Broaster','Espiedo','A la plancha') then
+      raise exception 'Selecciona Brasa o Broaster.';
     end if;
     if v_acompanamientos is null or jsonb_typeof(v_acompanamientos)<>'array' then raise exception 'Selecciona los acompañamientos de la porción.'; end if;
     if exists(select 1 from jsonb_array_elements_text(v_acompanamientos) a(value) where value not in ('Arroz','Fideo','Papa')) then

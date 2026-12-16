@@ -2,8 +2,8 @@ import type { Product } from './data';
 
 export const pieceOptions = [
   { value: 'leg_thigh', label: 'Pierna y Contra', icon: '🍗' },
-  { value: 'breast_wing', label: 'Pecho y Ala', icon: '🍗' },
-  { value: 'all', label: 'Todas', icon: '🍽️' },
+  { value: 'breast_wing', label: 'Pechuga y Ala', icon: '🍗' },
+  { value: 'all', label: 'Mixto · todas las presas', icon: '🍽️' },
 ] as const;
 export const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
 export function isChickenCategory(category: string) { return /^pollos?$/i.test(category.trim()); }
