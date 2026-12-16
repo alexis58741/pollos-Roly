@@ -379,22 +379,24 @@
 .cashier-page.cashier-light-mode.cashier-sales-page .cashier-order-history {
   background:#fff;
   color:#000;
+  opacity:1;
 }
 
-.cashier-page.cashier-light-mode.cashier-sales-page:not(.is-opening) .cashier-order-history article.cancelled {
+.cashier-page.cashier-light-mode.cashier-sales-page:not(.is-opening) .cashier-order-history article {
   opacity:1;
 }
 
 .cashier-page.cashier-light-mode.cashier-sales-page .cashier-order-history :is(.cashier-order-ticket,.cashier-order-description) strong {
   color:#000 !important;
-  font-size:12px;
-  font-weight:800;
+  font-size:clamp(12px,1.1vw,14px);
+  font-weight:900;
+  line-height:1.35;
 }
 
 .cashier-page.cashier-light-mode.cashier-sales-page .cashier-order-history :is(.cashier-order-ticket,.cashier-order-description) small {
   color:#111827 !important;
-  font-size:11px;
-  font-weight:650;
+  font-size:clamp(11px,.95vw,13px);
+  font-weight:750;
   line-height:1.45;
 }
 
@@ -405,8 +407,8 @@
 
 .cashier-page.cashier-light-mode.cashier-sales-page .cashier-order-history article > .cashier-order-amount {
   color:#000 !important;
-  font-size:13px;
-  font-weight:800;
+  font-size:14px;
+  font-weight:900;
 }
 
 .cashier-sales-page:not(.cashier-light-mode) .cashier-order-history :is(.cashier-order-ticket,.cashier-order-description) strong,
