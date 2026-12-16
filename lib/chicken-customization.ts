@@ -13,10 +13,13 @@ export const chickenPreparations = ['Broaster', 'Brasa'] as const;
 
 type ChickenPieceType = 'leg_thigh' | 'breast_wing' | 'all';
 const quarterPrefix = /^\s*(?:1\s*\/\s*4|cuarto)\b/i;
+const wholeOrHalfChicken = /^\s*(?:pollo\s+(?:entero|medio)|(?:entero|medio)\s+pollo|1\s*\/\s*2\s*pollo)\b/i;
+const allChickenPieces: readonly ChickenPiece[] = ['Pechuga', 'Pierna', 'Ala', 'Contra'];
 
 export function chickenPiecesFor(name: string, type: ChickenPieceType): readonly ChickenPiece[] {
+  if (wholeOrHalfChicken.test(name)) return allChickenPieces;
   if (quarterPrefix.test(name)) {
-    if (/\bmixto\b/i.test(name)) return ['Pechuga', 'Pierna', 'Ala', 'Contra'];
+    if (/\bmixto\b/i.test(name)) return allChickenPieces;
     if (/\b(?:pierna|contra)\b/i.test(name)) return ['Pierna', 'Contra'];
     const hasBreast = /\b(?:pecho|pechuga|pechera)\b/i.test(name);
     const hasWing = /\bala\b/i.test(name);
@@ -25,11 +28,13 @@ export function chickenPiecesFor(name: string, type: ChickenPieceType): readonly
   }
   if (type === 'leg_thigh') return ['Pierna', 'Contra'];
   if (type === 'breast_wing') return ['Pechuga', 'Ala'];
-  return ['Pechuga', 'Pierna', 'Ala', 'Contra'];
+  return allChickenPieces;
 }
 
-export function requiredChickenPieces(name: string, options: readonly ChickenPiece[]) {
-  return quarterPrefix.test(name) ? Math.min(2, options.length) : 1;
+export function chickenPieceLimits(name: string, options: readonly ChickenPiece[]) {
+  if (wholeOrHalfChicken.test(name)) return { min: 1, max: options.length };
+  const count = quarterPrefix.test(name) ? Math.min(2, options.length) : 1;
+  return { min: count, max: count };
 }
 
 export function customizationLabel(choice: ChickenCustomization) {

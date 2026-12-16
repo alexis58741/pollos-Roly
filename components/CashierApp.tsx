@@ -7,7 +7,7 @@ import ConfirmSignOutForm from './ConfirmSignOutForm';
 import BeverageAlerts from './BeverageAlerts';
 import InstallAppButton from './InstallAppButton';
 import { addWholeChickensToStock, cancelCashierOrder, CashierNotice, CashierOrder, CashierProduct, CashierSnapshot, closeCashierShift, loadCashierData, loadCashierNotices, openCashierShift, registerCashierSale, updateCashierOrder } from '../app/cajero/actions';
-import { chickenPiecesFor, chickenPreparations, customizationLabel as choiceSummary, requiredChickenPieces } from '../lib/chicken-customization';
+import { chickenPieceLimits, chickenPiecesFor, chickenPreparations, customizationLabel as choiceSummary } from '../lib/chicken-customization';
 import type { ChickenCustomization, ChickenCut } from '../lib/chicken-customization';
 import { productPhotoUrl } from '../lib/products';
 
@@ -123,7 +123,8 @@ export default function CashierApp() {
   const editingOrder = data?.recentOrders.find(order => order.id === editingOrderId);
   const customizingProduct = data?.products.find(product => product.id === customizingProductId);
   const availableCuts = customizingProduct ? chickenPiecesFor(customizingProduct.name, customizingProduct.pieceType) : [];
-  const requiredCuts = customizingProduct ? requiredChickenPieces(customizingProduct.name, availableCuts) : 0;
+  const { min: minCuts, max: maxCuts } = chickenPieceLimits(customizingProduct?.name ?? '', availableCuts);
+  const canAddChicken = selectedCuts.length >= minCuts && selectedCuts.length <= maxCuts;
 
   function openChickenCustomization(product: CashierProduct) {
     setCustomizingProductId(product.id);
@@ -134,7 +135,7 @@ export default function CashierApp() {
   function toggleCut(cut: ChickenCut) {
     setSelectedCuts(current => {
       const previous = current.find(item => item.piece === cut.piece);
-      if (!previous) return current.length < requiredCuts ? [...current, cut] : current;
+      if (!previous) return current.length < maxCuts ? [...current, cut] : current;
       if (previous.preparation === cut.preparation) return current.filter(item => item !== previous);
       return current.map(item => item === previous ? cut : item);
     });
@@ -154,9 +155,9 @@ export default function CashierApp() {
 
   function addChickenChoice() {
     if (!customizingProduct) return;
-    if (selectedCuts.length !== requiredCuts) return;
+    if (!canAddChicken) return;
     const preparation = selectedCuts[0].preparation;
-    const choice: ChickenCustomization = selectedCuts.every(cut => cut.preparation === preparation)
+    const choice: ChickenCustomization = maxCuts <= 2 && selectedCuts.every(cut => cut.preparation === preparation)
       ? { pieces: selectedCuts.map(cut => cut.piece), preparation, accompaniments: selectedAccompaniments }
       : { cuts: selectedCuts, accompaniments: selectedAccompaniments };
     setCart(lines => {
@@ -375,8 +376,11 @@ export default function CashierApp() {
           <section className="cashier-choice-group">
             <div className="cashier-choice-heading">
               <Drumstick size={18}/>
-              <div><strong>Elige las presas</strong><small>{requiredCuts === 2 ? 'Selecciona dos presas para el cuarto.' : 'Selecciona una presa.'}</small></div>
-              <b aria-live="polite">{selectedCuts.length}/{requiredCuts}</b>
+              <div>
+                <strong>Elige las presas</strong>
+                <small>{maxCuts > 2 ? 'Puedes seleccionar hasta cuatro presas.' : minCuts === 2 ? 'Selecciona dos presas para el cuarto.' : 'Selecciona una presa.'}</small>
+              </div>
+              <b aria-live="polite">{selectedCuts.length}/{maxCuts}</b>
             </div>
             <div className="cashier-cut-options">
               {availableCuts.flatMap(piece => chickenPreparations.map(preparation => {
@@ -385,7 +389,7 @@ export default function CashierApp() {
                 const Icon = preparation === 'Brasa' ? Flame : Drumstick;
                 return (
                   <button type="button" key={piece + preparation} className={pressed ? 'selected' : ''} aria-pressed={pressed}
-                    disabled={!selected && selectedCuts.length === requiredCuts} onClick={() => toggleCut({ piece, preparation })}>
+                    disabled={!selected && selectedCuts.length >= maxCuts} onClick={() => toggleCut({ piece, preparation })}>
                     <Icon size={16}/><span>{piece} {preparation}</span>
                   </button>
                 );
@@ -411,7 +415,7 @@ export default function CashierApp() {
           </section>
           <footer>
             <button type="button" className="cashier-payment-cancel" onClick={() => setCustomizingProductId(null)}>Cancelar</button>
-            <button type="button" className="cashier-payment-confirm" onClick={addChickenChoice} disabled={selectedCuts.length !== requiredCuts}><Plus size={17}/>Agregar al pedido</button>
+            <button type="button" className="cashier-payment-confirm" onClick={addChickenChoice} disabled={!canAddChicken}><Plus size={17}/>Agregar al pedido</button>
           </footer>
         </section>
       </div>
