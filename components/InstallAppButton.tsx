@@ -70,7 +70,9 @@ export default function InstallAppButton({ variant = 'sidebar' }: { variant?: 's
   }
 
   return <>
-    <button type="button" className={variant === 'cashier' ? 'cashier-install-button' : 'sidebar-install-button'} onClick={() => void downloadApp()}>
+    <button type="button" className={variant === 'cashier' ? 'cashier-install-button' : 'sidebar-install-button'}
+      aria-label={variant === 'cashier' ? (installed ? 'Ver instalación de Pollos Roly' : 'Instalar Pollos Roly') : undefined}
+      onClick={() => void downloadApp()}>
       <span className="sidebar-install-icon"><Download size={17} /></span>
       <span><strong>{installed ? 'Instalada' : variant === 'cashier' ? 'Instalar' : 'Descargar'}</strong>{variant === 'sidebar' && <small>{installed ? 'Pollos Roly en este dispositivo' : 'Instalar en este dispositivo'}</small>}</span>
     </button>

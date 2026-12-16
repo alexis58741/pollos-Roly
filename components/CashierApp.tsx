@@ -53,7 +53,9 @@ export default function CashierApp() {
   const [notices, setNotices] = useState<CashierNotice[]>([]);
   const [noticeError, setNoticeError] = useState('');
   const [noticePanelOpen, setNoticePanelOpen] = useState(false);
+  const [readingNotice, setReadingNotice] = useState<CashierNotice | null>(null);
   const [activeNotice, setActiveNotice] = useState<CashierNotice | null>(null);
+  const noticesDialog = useRef<HTMLDialogElement>(null);
   const seenNoticeIds = useRef<Set<string> | null>(null);
 
   const refresh = useCallback(async () => {
@@ -93,6 +95,12 @@ export default function CashierApp() {
     const timer = window.setTimeout(() => setActiveNotice(null), 5000);
     return () => window.clearTimeout(timer);
   }, [activeNotice]);
+  useEffect(() => {
+    const dialog = noticesDialog.current;
+    if (!dialog) return;
+    if (noticePanelOpen && !dialog.open) dialog.showModal();
+    if (!noticePanelOpen && dialog.open) dialog.close();
+  }, [noticePanelOpen, Boolean(data)]);
   useEffect(() => {
     if (data?.shift) setCounted(data.expectedCash.toFixed(2));
     else setCounted('');
@@ -334,8 +342,89 @@ export default function CashierApp() {
 
   const shift = data.shift;
   const noticeOverlay = activeNotice && <div className="cashier-notice-overlay" role="presentation" onClick={() => setActiveNotice(null)}><section className={`cashier-notice-popover priority-${activeNotice.priority.toLowerCase()}`} role="dialog" aria-modal="true" aria-labelledby="cashier-notice-title" onClick={event => event.stopPropagation()}><button className="cashier-notice-close" aria-label="Cerrar aviso" onClick={() => setActiveNotice(null)}><X size={18}/></button><span className="cashier-notice-kicker"><Bell size={15}/> AVISO DEL ADMINISTRADOR · {activeNotice.priority}</span><h2 id="cashier-notice-title">{activeNotice.title}</h2><p>{activeNotice.body}</p><small>Este aviso se cerrará automáticamente en 5 segundos.</small><div className="cashier-notice-progress" /></section></div>;
-  const noticeControl = <div className="cashier-notice-area"><button type="button" className="cashier-bell-button" aria-label="Ver avisos" aria-expanded={noticePanelOpen} onClick={() => setNoticePanelOpen(open => !open)}><Bell className="cashier-bell" size={18}/>{notices.length > 0 && <span>{notices.length}</span>}</button>{noticePanelOpen && <section className="cashier-notice-list" aria-label="Avisos publicados"><header><strong>Avisos</strong><button type="button" aria-label="Cerrar avisos" onClick={() => setNoticePanelOpen(false)}><X size={16}/></button></header>{noticeError ? <p className="cashier-notice-empty">{noticeError}</p> : notices.length ? notices.map(notice => <button type="button" key={notice.id} className="cashier-notice-list-item" onClick={() => { setActiveNotice(notice); setNoticePanelOpen(false); }}><span className={`badge priority-${notice.priority.toLowerCase()}`}>{notice.priority}</span><strong>{notice.title}</strong><small>{notice.body}</small><time>{notice.date}</time></button>) : <p className="cashier-notice-empty">No hay avisos publicados para esta sucursal.</p>}</section>}</div>;
-  const header = <header className="cashier-header"><a className="cashier-brand" href="/cajero"><span className="cashier-brand-logo"><Image src="/images/logo-pollos-roly.png" alt="Pollos Roly" width={64} height={64} priority /></span><strong>Pollos Roly<small>PUNTO DE VENTA</small></strong></a><span className={`cashier-shift-pill ${shift ? 'is-open' : ''}`}><i />{shift ? 'Caja abierta' : 'Caja cerrada'}</span><InstallAppButton variant="cashier"/><button className="cashier-theme-button" onClick={() => setLightMode(value => { const next = !value; try { localStorage.setItem('pollos-roly-cashier-theme', next ? 'light' : 'dark'); } catch {} return next; })} aria-label={lightMode ? 'Activar modo oscuro' : 'Activar modo claro'} title={lightMode ? 'Modo oscuro' : 'Modo claro'}>{lightMode ? <Moon size={17}/> : <Sun size={17}/>}</button><div className="cashier-header-user"><span className="cashier-avatar">{data.profileName.slice(0, 1).toUpperCase()}</span><span>{data.profileName}<small>Cajero</small></span><span className="cashier-header-branch"><Store size={14}/>{data.branchName}</span>{noticeControl}<ConfirmSignOutForm><button className="button" aria-label="Cerrar sesión"><LogOut size={16} />Cerrar sesión</button></ConfirmSignOutForm></div></header>;
+  function closeNotices() {
+    setNoticePanelOpen(false);
+    setReadingNotice(null);
+  }
+
+  const noticeDialog = (
+    <dialog
+      ref={noticesDialog}
+      id="cashier-notices"
+      className="cashier-notice-dialog"
+      aria-labelledby="cashier-notices-title"
+      onClose={closeNotices}
+    >
+      <section className="cashier-notice-list">
+        <header>
+          <h2 id="cashier-notices-title">{readingNotice ? 'Detalle del aviso' : 'Avisos'}</h2>
+          <button type="button" aria-label="Cerrar avisos" onClick={closeNotices}><X size={18}/></button>
+        </header>
+        {readingNotice ? (
+          <article className="cashier-notice-detail">
+            <button type="button" onClick={() => setReadingNotice(null)}>Volver a los avisos</button>
+            <h3>{readingNotice.title}</h3>
+            <time>{readingNotice.date}</time>
+            <p>{readingNotice.body}</p>
+          </article>
+        ) : noticeError ? (
+          <p className="cashier-notice-empty">{noticeError}</p>
+        ) : notices.length ? (
+          notices.map(notice => (
+            <button type="button" key={notice.id} className="cashier-notice-list-item" onClick={() => {
+              setReadingNotice(notice);
+              noticesDialog.current?.querySelector('.cashier-notice-list')?.scrollTo(0, 0);
+            }}>
+              <span className={`badge priority-${notice.priority.toLowerCase()}`}>{notice.priority}</span>
+              <strong>{notice.title}</strong>
+              <small>{notice.body}</small>
+              <time>{notice.date}</time>
+            </button>
+          ))
+        ) : (
+          <p className="cashier-notice-empty">No hay avisos publicados para esta sucursal.</p>
+        )}
+      </section>
+    </dialog>
+  );
+
+  const header = (
+    <header className="cashier-header">
+      <a className="cashier-brand" href="/cajero">
+        <span className="cashier-brand-logo"><Image src="/images/logo-pollos-roly.png" alt="Pollos Roly" width={64} height={64} priority /></span>
+        <strong>Pollos Roly<small>PUNTO DE VENTA</small></strong>
+      </a>
+      <span className={`cashier-shift-pill ${shift ? 'is-open' : ''}`}><i />{shift ? 'Caja abierta' : 'Caja cerrada'}</span>
+      <div className="cashier-header-tools">
+        <InstallAppButton variant="cashier"/>
+        <button
+          type="button"
+          className="cashier-theme-button"
+          onClick={() => setLightMode(value => {
+            const next = !value;
+            try { localStorage.setItem('pollos-roly-cashier-theme', next ? 'light' : 'dark'); } catch {}
+            return next;
+          })}
+          aria-label={lightMode ? 'Activar modo oscuro' : 'Activar modo claro'}
+          title={lightMode ? 'Modo oscuro' : 'Modo claro'}
+        >{lightMode ? <Moon size={18}/> : <Sun size={18}/>}</button>
+      </div>
+      <div className="cashier-header-user">
+        <span className="cashier-avatar">{data.profileName.slice(0, 1).toUpperCase()}</span>
+        <span className="cashier-user-name">{data.profileName}<small>Cajero</small></span>
+        <span className="cashier-header-branch"><Store size={14}/>{data.branchName}</span>
+        <div className="cashier-session-tools">
+          <button type="button" className="cashier-bell-button" aria-label="Ver avisos" aria-haspopup="dialog" aria-controls="cashier-notices"
+            aria-expanded={noticePanelOpen} onClick={() => setNoticePanelOpen(true)}>
+            <Bell className="cashier-bell" size={19}/>{notices.length > 0 && <span>{notices.length}</span>}
+          </button>
+          <ConfirmSignOutForm><button className="button" aria-label="Cerrar sesión"><LogOut size={18} />Cerrar sesión</button></ConfirmSignOutForm>
+        </div>
+      </div>
+      {noticeDialog}
+    </header>
+  );
+
   if (!shift) return <main className={`cashier-page is-opening ${lightMode ? 'cashier-light-mode' : ''}`}>
     {header}
     <BeverageAlerts products={data.products} branches={alertBranches} onTransferred={() => { void refresh(); }} />

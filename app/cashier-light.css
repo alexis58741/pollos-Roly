@@ -462,3 +462,147 @@
     grid-template-rows:minmax(0,1fr);
   }
 }
+
+.cashier-header-tools,
+.cashier-session-tools {
+  display:flex;
+  flex:none;
+  align-items:center;
+  gap:10px;
+}
+
+.cashier-notice-dialog {
+  width:min(460px,calc(100% - 24px));
+  max-width:none;
+  margin:auto;
+  padding:0;
+  overflow:clip;
+  border:1px solid #343a40;
+  border-radius:16px;
+  background:#15191e;
+  color:#f7f8fa;
+  box-shadow:0 18px 50px #0008;
+}
+
+.cashier-notice-dialog::backdrop {
+  background:#10182894;
+}
+
+.cashier-notice-dialog .cashier-notice-list {
+  position:static;
+  width:100%;
+  max-height:min(620px,calc(100dvh - 40px));
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  overflow-wrap:anywhere;
+}
+
+.cashier-notice-dialog .cashier-notice-list > header {
+  z-index:1;
+}
+
+.cashier-notice-dialog .cashier-notice-list-item small,
+.cashier-notice-detail p {
+  font-size:14px;
+  line-height:1.5;
+}
+
+.cashier-notice-detail {
+  padding:16px;
+}
+
+.cashier-notice-detail > button {
+  padding:8px 0;
+  color:#ffb29e;
+  text-decoration:underline;
+}
+
+.cashier-notice-detail h3 {
+  margin:12px 0 4px;
+}
+
+.cashier-notice-detail time {
+  color:#b4bcc7;
+  font-size:12px;
+}
+
+.cashier-notice-detail p {
+  margin-top:12px;
+  white-space:pre-wrap;
+}
+
+@media (max-width:900px) {
+  .cashier-page .cashier-header:has(.cashier-header-tools) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) repeat(4,40px);
+    grid-template-rows:auto auto;
+    align-items:center;
+    gap:6px;
+    height:auto;
+    padding:8px 12px;
+  }
+
+  .cashier-page .cashier-header .cashier-brand {
+    grid-area:1/1/2/4;
+    margin:0;
+  }
+
+  .cashier-page .cashier-header .cashier-shift-pill {
+    grid-area:1/4/2/6;
+    justify-self:end;
+    margin:0;
+  }
+
+  .cashier-page .cashier-header :is(.cashier-header-tools,.cashier-header-user,.cashier-session-tools) {
+    display:contents;
+  }
+
+  .cashier-page .cashier-header .cashier-avatar,
+  .cashier-page .cashier-header .cashier-header-branch,
+  .cashier-page .cashier-header .cashier-user-name small,
+  .cashier-page .cashier-install-button > span:last-child {
+    display:none;
+  }
+
+  .cashier-page .cashier-header .cashier-user-name {
+    grid-area:2/1;
+    min-width:0;
+    overflow:hidden;
+    color:#fff;
+    font-size:12px;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+
+  .cashier-page .cashier-header .cashier-install-button {grid-area:2/2}
+  .cashier-page .cashier-header .cashier-theme-button {grid-area:2/3}
+  .cashier-page .cashier-header .cashier-bell-button {grid-area:2/4}
+  .cashier-page .cashier-header .cashier-session-tools form {grid-area:2/5}
+
+  .cashier-page .cashier-header :is(.cashier-install-button,.cashier-theme-button,.cashier-bell-button),
+  .cashier-page .cashier-header .cashier-session-tools .button {
+    display:grid;
+    place-items:center;
+    width:40px;
+    height:40px;
+    margin:0;
+    padding:0;
+    border:1px solid #ffffff80;
+    border-radius:10px;
+    background:#ffffff1b;
+    color:#fff;
+    font-size:0;
+  }
+
+  .cashier-page .cashier-header .cashier-bell {
+    display:block;
+  }
+
+  .cashier-page .cashier-header .cashier-bell-button > span {
+    top:-2px;
+    right:-2px;
+  }
+}
