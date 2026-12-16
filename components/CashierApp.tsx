@@ -170,20 +170,22 @@ export default function CashierApp() {
     setCustomizingProductId(null);
   }
 
-  function changeQuantity(productId: string, amount: number) {
+  function changeQuantity(productId: string, amount: -1 | 1) {
     const product = data?.products.find(p => p.id === productId);
-    if (product?.requiresChoices && amount > 0) { openChickenCustomization(product); return; }
     const originalQuantity = editingOrder?.lines.find(line => line.productId === productId)?.quantity || 0;
     const available = (product?.stock || 0) + originalQuantity;
     setCart(lines => lines.flatMap(line => {
       if (line.productId !== productId) return [line];
-      if (product?.requiresChoices) {
-        const customizations = (line.customizations || []).slice(0, amount < 0 ? -1 : undefined);
-        return customizations.length ? [{ ...line, quantity: customizations.length, customizations }] : [];
-      }
       const quantity = line.quantity + amount;
       if (quantity <= 0) return [];
-      if (product?.tracksStock && quantity > available) return [line];
+      if (amount > 0 && product?.tracksStock && quantity > available) return [line];
+      if (product?.requiresChoices || line.customizations?.length) {
+        const customizations = line.customizations ?? [];
+        if (amount < 0) return [{ ...line, quantity, customizations: customizations.slice(0, -1) }];
+        const lastChoice = customizations[customizations.length - 1];
+        if (!lastChoice) return [line];
+        return [{ ...line, quantity, customizations: [...customizations, lastChoice] }];
+      }
       return [{ ...line, quantity }];
     }));
   }
