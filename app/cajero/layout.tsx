@@ -6,6 +6,7 @@ import '../cashier-opening.css';
 import '../cashier-pos.css';
 import '../cashier-sales.css';
 import '../cashier-light.css';
+import '../cashier-print.css';
 
 export default async function CashierLayout({ children }: { children: React.ReactNode }) {
   const db = await createClient();
