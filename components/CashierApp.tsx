@@ -280,11 +280,22 @@ export default function CashierApp() {
       closePrintPreview();
     };
     root.innerHTML = `<style>${preview.style}</style><div class="cashier-print-page">${preview.pages[0]}</div><div class="cashier-print-page">${preview.pages[1]}</div>`;
+    const measurementStyle = document.createElement('style');
+    measurementStyle.textContent = '.cashier-print-page{padding:0!important;margin:0!important;box-shadow:none!important}';
+    root.appendChild(measurementStyle);
     const afterPrint = () => {
       cleanup();
     };
     window.addEventListener('afterprint', afterPrint);
-    window.requestAnimationFrame(() => window.print());
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+      const pages = [...root.querySelectorAll<HTMLElement>('.cashier-print-page')];
+      const tallestPagePx = Math.max(...pages.map(page => page.scrollHeight), 0);
+      const pageHeightMm = Math.max(80, Math.ceil(tallestPagePx * 25.4 / 96 + 2));
+      const measuredSizeStyle = document.createElement('style');
+      measuredSizeStyle.textContent = `@page{size:80mm ${pageHeightMm}mm!important;margin:0!important}.cashier-print-page{min-height:${pageHeightMm}mm!important}`;
+      root.appendChild(measuredSizeStyle);
+      window.print();
+    }));
   }
 
 
