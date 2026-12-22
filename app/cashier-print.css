@@ -2,7 +2,68 @@
   margin: 0;
 }
 
+#pollos-roly-print-root {
+  display: none;
+}
+
+body.pollos-roly-printing > * {
+  display: none !important;
+}
+
+body.pollos-roly-printing > #pollos-roly-print-root {
+  display: block !important;
+}
+
+body.pollos-roly-printing #pollos-roly-print-root {
+  width: 72mm;
+  margin: 0 auto;
+  padding: 0;
+  background: #fff;
+}
+
+body.pollos-roly-printing #pollos-roly-print-root > .cashier-print-page {
+  width: 72mm;
+  margin: 0;
+  padding: 0;
+  background: #fff;
+}
+
+body.pollos-roly-printing #pollos-roly-print-root > .cashier-print-page + .cashier-print-page {
+  break-before: page;
+  page-break-before: always;
+}
+
 @media print {
+  body.pollos-roly-printing > * {
+    display: none !important;
+  }
+
+  body.pollos-roly-printing > #pollos-roly-print-root {
+    display: block !important;
+  }
+
+  body.pollos-roly-printing #pollos-roly-print-root {
+    width: 72mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+  }
+
+  body.pollos-roly-printing #pollos-roly-print-root > .cashier-print-page {
+    display: block !important;
+    width: 72mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    break-after: auto !important;
+    page-break-after: auto !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  body.pollos-roly-printing #pollos-roly-print-root > .cashier-print-page + .cashier-print-page {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
   .cashier-page {
     min-height: 0 !important;
     margin: 0 !important;

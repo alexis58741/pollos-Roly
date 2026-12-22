@@ -256,32 +256,18 @@ export default function CashierApp() {
 
   function printReceiptPages() {
     if (!printPreview) return;
-    const preview = printPreview;
-    const printWindow = window.open('', '_blank', 'width=520,height=760');
-    if (!printWindow) {
-      setError('El navegador bloqueó la ventana de impresión. Permite ventanas emergentes para imprimir.');
-      return;
-    }
-    let pageIndex = 0;
-    const printOnlyStyle = `@page{size:80mm auto;margin:0}html,body{margin:0;padding:0;width:80mm;background:#fff}.cashier-print-sheet{width:72mm;margin:0 auto}.cashier-print-sheet>div{width:72mm;margin:0;padding:0;background:#fff}.cashier-print-page{width:72mm;margin:0;padding:0;break-after:auto!important;page-break-after:auto!important;break-inside:avoid!important;page-break-inside:avoid!important}`;
-    const renderPage = () => {
-      const label = pageIndex === 0 ? 'Cocina' : 'Cliente';
-      const pageBody = preview.pages[pageIndex];
-      printWindow.document.open();
-      printWindow.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${preview.title} · ${label}</title><style>${preview.style}${printOnlyStyle}</style></head><body><div class="cashier-print-sheet"><div class="cashier-print-page">${pageBody}</div></div></body></html>`);
-      printWindow.document.close();
-      window.setTimeout(() => { if (!printWindow.closed) { printWindow.focus(); printWindow.print(); } }, 250);
+    const root = document.createElement('div');
+    root.id = 'pollos-roly-print-root';
+    root.innerHTML = `<style>${printPreview.style}</style><div class="cashier-print-page">${printPreview.pages[0]}</div><div class="cashier-print-page">${printPreview.pages[1]}</div>`;
+    document.body.classList.add('pollos-roly-printing');
+    document.body.appendChild(root);
+    const cleanup = () => {
+      document.body.classList.remove('pollos-roly-printing');
+      root.remove();
+      setPrintPreview(null);
     };
-    printWindow.onafterprint = () => {
-      if (pageIndex === 0) {
-        pageIndex = 1;
-        renderPage();
-      } else {
-        printWindow.close();
-        setPrintPreview(null);
-      }
-    };
-    renderPage();
+    window.addEventListener('afterprint', cleanup, { once: true });
+    window.requestAnimationFrame(() => window.print());
   }
 
 
