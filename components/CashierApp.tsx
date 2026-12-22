@@ -243,7 +243,8 @@ export default function CashierApp() {
     const customerTicket = `<section class="ticket"><div class="order-number">PEDIDO ${escape(order.ticket)}</div><div class="center brand">${escape(data.businessName)}</div>${serviceLine}<div class="center muted">${escape(data.branchName)}<br/>${new Date(order.date).toLocaleString('es-BO', { timeZone: 'America/La_Paz' })}<br/>Cliente: ${escape(order.customer || 'Mostrador')}</div><div class="line"></div><table>${rows}</table><div class="line"></div><div class="total"><span>TOTAL</span><span>${money(order.total)}</span></div><div class="line"></div><p class="center muted">¡Gracias por su compra!</p></section>`;
     const body = `<div class="cashier-print-page">${kitchenTicket}</div><div class="cashier-print-page">${customerTicket}</div>`;
     const printLayoutStyle = `@media print{.cashier-page>*{display:none!important}.cashier-page>.cashier-print-preview{display:block!important;position:static!important;padding:0!important;background:#fff!important}.cashier-print-sheet>div{width:72mm!important;min-height:0!important;margin:0 auto!important;padding:0!important;background:#fff!important;box-shadow:none!important}.cashier-print-page{width:72mm!important;margin:0!important;padding:0!important;break-after:page!important;page-break-after:always!important;break-inside:avoid!important;page-break-inside:avoid!important}.cashier-print-page:last-child{break-after:auto!important;page-break-after:auto!important}}`;
-    return { title: `Comprobantes ${order.ticket}`, style: `${style}${printLayoutStyle}`, body };
+    const centeredBrandStyle = `.cashier-print-sheet .center,.cashier-print-sheet .brand{display:block!important;width:100%!important;text-align:center!important}`;
+    return { title: `Comprobantes ${order.ticket}`, style: `${style}${centeredBrandStyle}${printLayoutStyle}`, body };
   }
 
   function printTicket(order: CashierOrder) {
