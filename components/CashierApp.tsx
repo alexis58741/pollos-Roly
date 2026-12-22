@@ -250,9 +250,10 @@ export default function CashierApp() {
     const centeredBrandStyle = `.cashier-print-sheet .center,.cashier-print-sheet .brand{display:block!important;width:100%!important;text-align:center!important}`;
     const printPageBreakStyle = `@media print{.cashier-print-page{display:block!important;break-after:auto!important;page-break-after:auto!important}.cashier-print-page+.cashier-print-page{break-before:page!important;page-break-before:always!important}}`;
     const lineCount = order.lines.reduce((totalLines, line) => totalLines + 1 + line.customizations.length, 0);
-    const pageHeightMm = Math.min(240, Math.max(80, 66 + lineCount * 7));
+    const pageHeightMm = Math.min(240, Math.max(95, 66 + lineCount * 7));
+    const customerCompactStyle = `.customer-heading{font-size:18px}.customer-business{font-size:13px}.customer-info{line-height:1.45;margin:1.5mm 0}.customer-table th,.customer-table td{padding:1mm 0}.customer-total{margin-top:1mm;padding:1.5mm 0}.customer-thanks{margin-top:1mm}`;
     const printSizeStyle = `@page{size:80mm ${pageHeightMm}mm;margin:0}.cashier-print-page{min-height:${pageHeightMm}mm}`;
-    return { title: `Comprobantes ${order.ticket}`, style: `${style}${screenLayoutStyle}${centeredBrandStyle}${printLayoutStyle}${printPageBreakStyle}${printSizeStyle}`, body, pages: [kitchenTicket, customerTicket] };
+    return { title: `Comprobantes ${order.ticket}`, style: `${style}${screenLayoutStyle}${centeredBrandStyle}${printLayoutStyle}${printPageBreakStyle}${customerCompactStyle}${printSizeStyle}`, body, pages: [kitchenTicket, customerTicket] };
   }
 
   function printTicket(order: CashierOrder) {
