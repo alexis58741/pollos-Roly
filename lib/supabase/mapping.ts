@@ -10,6 +10,10 @@ export function orderTicket(row: DbRow) {
   return `R-${String(row.numero_ticket ?? row.numero).padStart(4, '0')}`;
 }
 
+export function mapBusinessSettings(row: DbRow): Data['settings'] {
+  return { name: s(row, 'nombre'), phone: s(row, 'telefono'), address: s(row, 'direccion'), message: s(row, 'mensaje_ticket') };
+}
+
 export function mapDatabase(t: Tables, userId: string): Data {
   const me = t.perfiles.find(p => p.id === userId);
   if (!me) throw new Error('No se encontró tu perfil de administrador.');
@@ -20,7 +24,7 @@ export function mapDatabase(t: Tables, userId: string): Data {
     currentUserId: userId, categories: t.categorias.filter(c => b(c, 'activa')).map(c => s(c, 'nombre')),
     categoryRecords: t.categorias.map(c => ({ id: s(c, 'id'), name: s(c, 'nombre'), active: b(c, 'activa') })).sort((a, b) => a.name.localeCompare(b.name, 'es')),
     profile: { name: s(me, 'nombre').trim() || 'Administrador', surname: s(me, 'apellido'), email: s(me, 'correo_contacto'), phone: s(me, 'telefono') },
-    settings: { name: s(setting, 'nombre'), phone: s(setting, 'telefono'), address: s(setting, 'direccion'), message: s(setting, 'mensaje_ticket') },
+    settings: mapBusinessSettings(setting),
     branches: t.sucursales.map(r => ({ id: s(r, 'id'), name: s(r, 'nombre'), address: s(r, 'direccion'), phone: s(r, 'telefono'), active: b(r, 'activa') })),
     products: t.productos.map(r => ({ id: s(r, 'id'), name: s(r, 'nombre'), category: categoryName(r.categoria_id), price: n(r, 'precio'), active: b(r, 'activo'), description: s(r, 'descripcion'), salePrice: r.precio_oferta == null ? null : n(r, 'precio_oferta'), onSale: b(r, 'en_oferta'), photoPath: s(r, 'foto_path'), sortOrder: r.orden == null ? 1 : n(r, 'orden'), requiresChoices: b(r, 'requiere_seleccion'), pieceType: (s(r, 'tipo_presas') || 'all') as 'leg_thigh' | 'breast_wing' | 'all' })).sort((a,b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, 'es')),
     stock: t.insumos.map(r => ({ id: s(r, 'id'), name: s(r, 'nombre'), branch: s(r, 'sucursal_id'), quantity: n(r, 'cantidad'), minimum: n(r, 'minimo'), unit: s(r, 'unidad') })),

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mapDatabase } from '../lib/supabase/mapping.ts';
+import { mapBusinessSettings, mapDatabase } from '../lib/supabase/mapping.ts';
 import { planMutation } from '../lib/supabase/operations.ts';
 import { initialData } from '../lib/data.ts';
 import { cashSummary, paymentTotal } from '../lib/business.ts';
@@ -9,6 +9,16 @@ import { effectivePrice, isChickenCategory, photoExtension, productDetails } fro
 function tables() {
   return Object.fromEntries(['sucursales','perfiles','personal_operativo','categorias','productos','insumos','proveedores','compras','stock_snacks','comunicados','pagos_personal','movimientos_financieros','turnos_caja','movimientos_caja','pedidos','detalle_pedido','pagos_pedido','configuracion'].map(k => [k, []]));
 }
+
+test('la confirmación del guardado y la recarga muestran los mismos datos del negocio', () => {
+  const t = tables();
+  t.perfiles = [{ id: 'admin' }];
+  const row = { id: 1, nombre: 'Roly', telefono: '01234567', direccion: 'Av. de prueba', mensaje_ticket: '¡Gracias!' };
+  t.configuracion = [row];
+  const saved = mapBusinessSettings(row);
+  assert.deepEqual(saved, { name: 'Roly', phone: '01234567', address: 'Av. de prueba', message: '¡Gracias!' });
+  assert.deepEqual(mapDatabase(t, 'admin').settings, saved);
+});
 
 test('Pollos conserva las presas al cambiar precios y valida las ofertas', () => {
   const p = { price: 16, category: 'Pollos', onSale: true, salePrice: 14, pieceType: 'leg_thigh', requiresChoices: true, sortOrder: 2 };

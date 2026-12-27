@@ -1,6 +1,6 @@
 'use server';
 import { requireAdmin } from '../../lib/supabase/server';
-import { DbRow, mapDatabase, Tables } from '../../lib/supabase/mapping';
+import { DbRow, mapBusinessSettings, mapDatabase, Tables } from '../../lib/supabase/mapping';
 import type { Mutation } from '../../lib/supabase/operations';
 import type { Data } from '../../lib/data';
 import { MAX_PHOTO_SIZE, photoExtension, productDetails } from '../../lib/products';
@@ -181,7 +181,7 @@ export async function saveEmployeeFaceTemplate(personalId: string, descriptor: n
   }
 }
 
-export async function saveAdminMutation(op: Mutation, photoForm?: FormData): Promise<{ ok: boolean; data?: Data; error?: string; warning?: string }> {
+export async function saveAdminMutation(op: Mutation, photoForm?: FormData): Promise<{ ok: boolean; data?: Data; settings?: Data['settings']; error?: string; warning?: string }> {
   let committed = false;
   try {
     const { db, user } = await requireAdmin();
@@ -361,7 +361,21 @@ export async function saveAdminMutation(op: Mutation, photoForm?: FormData): Pro
       case 'cashMovements': if (!op.create) throw new Error('Un movimiento de caja no puede editarse.'); else { await run('registrar_movimiento_caja', { p_turno: uuid('shift'), p_tipo: choice('type', ['Ingreso','Egreso']), p_monto: num('amount'), p_concepto: str('concept') }); break; }
       case 'orders': if (op.create) throw new Error('Los pedidos se registrarán desde el punto de venta.'); else { await run('cambiar_estado_pedido', { p_pedido: uuid('id'), p_estado: choice('status', ['En preparación','Listo para entregar','Entregado','Cancelado']) }); break; }
       case 'profile': await run('actualizar_mi_perfil', { p_nombre: str('name'), p_apellido: str('surname', true), p_telefono: str('phone', true), p_correo_contacto: str('email', true) }); break;
-      case 'settings': { const { error } = await db.from('configuracion').update({ nombre: str('name'), telefono: str('phone', true), direccion: str('address', true), mensaje_ticket: str('message', true) }).eq('id', 1).select('id').single(); if (error) throw new Error(friendly(error)); break; }
+      case 'settings': {
+        const values = {
+          nombre: str('name'), telefono: str('phone', true),
+          direccion: str('address', true), mensaje_ticket: str('message', true),
+        };
+        const { data: saved, error } = await db.from('configuracion')
+          .update(values).eq('id', 1).select('nombre,telefono,direccion,mensaje_ticket').maybeSingle();
+        if (error?.code === '42501') {
+          throw new Error('Supabase bloqueó la edición del negocio. Ejecutá el script 54 en Supabase y volvé a guardar.');
+        }
+        if (error) throw new Error('No se pudo confirmar el guardado del negocio. Revisá la conexión y volvé a intentar.');
+        if (!saved) throw new Error('No se actualizó la configuración del negocio. Revisá el registro de configuración y los permisos del administrador.');
+        // La fila devuelta confirma la escritura sin recargar las ventas y demás módulos.
+        return { ok: true, settings: mapBusinessSettings(saved) };
+      }
       default: throw new Error('Operación no permitida.');
     }
     committed = true;

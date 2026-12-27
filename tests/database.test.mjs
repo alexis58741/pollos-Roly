@@ -317,5 +317,25 @@ try {
   const shiftC = await openShift();
   assert.equal(await ticket(await sale(shiftC)), 1);
   console.log('OK · tickets del 1 al 99, ventas simultáneas en dos cajas, anulación, reversión y reapertura');
+  const businessMigration = await readFile(new URL('../database/54_guardar_informacion_negocio.sql', import.meta.url), 'utf8');
+  const saveBusiness = () => db.query(`update public.configuracion
+    set nombre='Prueba', telefono='01234567', direccion='Av. de prueba', mensaje_ticket='¡Gracias!'
+    where id=1 returning nombre,telefono,direccion,mensaje_ticket`);
+  await asUser(admin);
+  await assert.rejects(saveBusiness(), /permission denied/);
+  await db.exec('reset role;');
+  await db.exec(businessMigration);
+  await asUser(admin);
+  const savedSettings = (await saveBusiness()).rows[0];
+  assert.deepEqual(savedSettings, { nombre: 'Prueba', telefono: '01234567', direccion: 'Av. de prueba', mensaje_ticket: '¡Gracias!' });
+  await assert.rejects(db.query("update public.configuracion set moneda='BOB' where id=1"), /permission denied/);
+  await db.exec('reset role;');
+  await db.exec(businessMigration);
+  await asUser(other);
+  assert.equal((await db.query("update public.configuracion set telefono='99999999' where id=1 returning id")).rows.length, 0);
+  assert.deepEqual((await db.query('select nombre,telefono,direccion,mensaje_ticket from public.configuracion where id=1')).rows[0], savedSettings);
+  await db.exec('reset role; set role anon;');
+  await assert.rejects(saveBusiness(), /permission denied/);
+  console.log('OK · solo un administrador puede guardar los cuatro campos de información del negocio');
   console.log('Todas las pruebas SQL pasaron (PostgreSQL embebido con auth simulado).');
 } finally { await db.close(); }
