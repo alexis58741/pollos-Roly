@@ -307,6 +307,9 @@
 .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-split-fields label,
 .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-single-amount{padding:9px;gap:5px}
 .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-given{min-height:48px;padding:7px 10px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-mixed-cash{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:4px 8px;min-height:72px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-mixed-cash>span{grid-column:2;grid-row:1;margin-left:0}
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-mixed-cash input{grid-column:1/-1;grid-row:2;width:100%;padding:0;text-align:center}
 .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-validity{padding:7px 9px}
 .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-pad{gap:7px}
 .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-number-pad{grid-auto-rows:minmax(38px,1fr);gap:6px}
