@@ -33,7 +33,7 @@ export function chickenPiecesFor(name: string, type: ChickenPieceType): readonly
 }
 
 export function chickenPieceLimits(name: string, options: readonly ChickenPiece[]) {
-  if (wholeChicken.test(name)) return { min: 8, max: 8, perPiece: 8 };
+  if (wholeChicken.test(name)) return { min: 8, max: 8, perPiece: 4 };
   if (halfChicken.test(name)) return { min: 4, max: 4, perPiece: 4 };
   const count = quarterPrefix.test(name) ? Math.min(2, options.length) : 1;
   return { min: count, max: count, perPiece: count };

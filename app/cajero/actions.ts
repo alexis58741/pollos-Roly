@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { requireCashier } from '../../lib/supabase/server';
 import { localDate } from '../../lib/data';
 import { customizationLabel } from '../../lib/chicken-customization';
-import type { ChickenCustomization } from '../../lib/chicken-customization';
+import type { ChickenCustomization, ChickenPiece, ChickenPreparation } from '../../lib/chicken-customization';
 import { isOrderService } from '../../lib/order-service';
 import type { OrderService } from '../../lib/order-service';
 
@@ -135,6 +135,32 @@ export async function addWholeChickensToStock(broaster: number, espiedo: number)
     revalidatePath('/cajero');
     return { ok: true as const };
   } catch (error) { return { error: error instanceof Error ? error.message : 'No se pudo agregar el stock.' }; }
+}
+
+export async function addIndividualPiecesToStock(preparation: ChickenPreparation, pieces: Record<ChickenPiece, number>) {
+  try {
+    const quantities = [pieces.Ala, pieces.Pechuga, pieces.Contra, pieces.Pierna];
+    const total = quantities.reduce((sum, quantity) => sum + quantity, 0);
+    if (!['Broaster', 'Brasa'].includes(preparation) || quantities.some(quantity => !Number.isInteger(quantity) || quantity < 0 || quantity > 10000) || total < 1 || total > 10000) {
+      throw new Error('Ingresa al menos una presa y usa cantidades enteras válidas.');
+    }
+    const { db, profile, user } = await requireCashier();
+    const { data: shift, error: shiftError } = await db.from('turnos_caja').select('id').eq('sucursal_id', profile.sucursal_id).eq('cajero_id', user.id).is('cierre', null).maybeSingle();
+    if (shiftError || !shift) throw new Error('Abre una caja para registrar las presas de este turno.');
+    const { error } = await db.rpc('agregar_presas_stock', {
+      p_turno: shift.id,
+      p_preparacion: preparation,
+      p_ala: pieces.Ala,
+      p_pechuga: pieces.Pechuga,
+      p_contra: pieces.Contra,
+      p_pierna: pieces.Pierna,
+    });
+    if (error) throw new Error(error.code === 'PGRST202' || error.code === '42883'
+      ? `No se encontró agregar_presas_stock(...). Ejecuta database/47_agregar_presas_individuales.sql en Supabase. Detalle: ${error.message || error.code}`
+      : message(error, 'No se pudo agregar las presas al stock.'));
+    revalidatePath('/cajero');
+    return { ok: true as const };
+  } catch (error) { return { error: error instanceof Error ? error.message : 'No se pudo agregar las presas al stock.' }; }
 }
 
 export async function loadCashierNotices(): Promise<{ notices?: CashierNotice[]; error?: string }> {
