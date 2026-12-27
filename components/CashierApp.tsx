@@ -181,7 +181,7 @@ export default function CashierApp() {
   function toggleCut(cut: ChickenCut) {
     setSelectedCuts(current => {
       const previous = current.find(item => item.piece === cut.piece);
-      if (!previous) return current.length < maxCuts ? [...current, cut] : current;
+      if (!previous) return current.length < maxCuts || maxCuts === 1 ? (maxCuts === 1 ? [cut] : [...current, cut]) : current;
       if (previous.preparation === cut.preparation) return current.filter(item => item !== previous);
       return current.map(item => item === previous ? cut : item);
     });
@@ -634,7 +634,7 @@ export default function CashierApp() {
                 }
                 return (
                   <button type="button" key={piece + preparation} className={pressed ? 'selected' : ''} aria-pressed={pressed}
-                    disabled={!selected && selectedCuts.length >= maxCuts} onClick={() => toggleCut({ piece, preparation })}>
+                    disabled={!selected && selectedCuts.length >= maxCuts && maxCuts > 1} onClick={() => toggleCut({ piece, preparation })}>
                     <Icon size={16}/><span>{piece} {preparation}</span>
                   </button>
                 );
