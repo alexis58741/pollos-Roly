@@ -316,6 +316,18 @@
 .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-number-pad button{min-height:38px}
 .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-pad-actions button{min-height:36px}
 .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-change{padding:8px 10px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign>footer{flex:none}
+.cashier-page:not(.is-opening) .cashier-payment-redesign:not(.is-single-payment) .cashier-payment-right{gap:6px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign:not(.is-single-payment) .cashier-payment-due{padding:9px 12px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign:not(.is-single-payment) .cashier-payment-split-summary>div{padding:8px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign:not(.is-single-payment) .cashier-payment-split-fields label{padding:7px;gap:4px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign:not(.is-single-payment) .cashier-payment-given{min-height:58px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign:not(.is-single-payment) .cashier-payment-validity{padding:5px 8px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign:not(.is-single-payment) .cashier-payment-pad{gap:5px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign:not(.is-single-payment) .cashier-number-pad{grid-auto-rows:minmax(30px,1fr);gap:5px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign:not(.is-single-payment) .cashier-number-pad button{min-height:30px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign:not(.is-single-payment) .cashier-payment-pad-actions button{min-height:31px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign:not(.is-single-payment) .cashier-payment-change{padding:6px 9px}
 
 @media(max-width:650px){
   .cashier-page:not(.is-opening) .cashier-payment-redesign,

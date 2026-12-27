@@ -436,7 +436,7 @@ export default function CashierApp() {
       if (savedOrder) printTicket(savedOrder);
       else setError('El pedido se guardó, pero no pude preparar los comprobantes. Puedes reimprimirlos desde el historial.');
     }).then(ok => {
-      if (ok) { setPaymentOpen(false); setCart([]); setCustomer(''); setOrderService('Mesa'); setEditingOrderId(null); setSalesTab('history'); }
+      if (ok) { setPaymentOpen(false); setCart([]); setCustomer(''); setOrderService('Mesa'); setEditingOrderId(null); setSalesTab('current'); }
     });
   }
 
