@@ -30,6 +30,8 @@
 .cashier-page:not(.is-opening) .cashier-sales-heading-actions{align-items:center;flex-wrap:wrap}
 .cashier-page:not(.is-opening) .cashier-piece-open-button{border:1px solid #ffbf5a;background:#fff8e7;color:#8d5700;font-weight:800;box-shadow:0 5px 15px #0003}
 .cashier-page:not(.is-opening) .cashier-piece-open-button:hover{background:#fff1c9;color:#704300}
+.cashier-page:not(.is-opening) .cashier-piece-remove-button{border:1px solid #ff8b8b;background:#fff0f0;color:#a1121e;font-weight:800;box-shadow:0 5px 15px #0003}
+.cashier-page:not(.is-opening) .cashier-piece-remove-button:hover{background:#ffe0e0;color:#8f0c17}
 .cashier-page:not(.is-opening) .cashier-close-shortcut{background:linear-gradient(110deg,#e3091b,#b80011);border:1px solid #fa2738;color:#fff;box-shadow:0 8px 22px #e0002433}
 .cashier-page:not(.is-opening) .cashier-stock-open-button{border:1px solid #ff6b54;background:#fff;color:#a1121e;font-weight:800;box-shadow:0 5px 15px #0004}
 .cashier-page:not(.is-opening) .cashier-stock-open-button:hover{background:#fff4f2;color:#8f0c17}
