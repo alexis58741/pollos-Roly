@@ -288,3 +288,50 @@
 .cashier-payment-change strong{color:#fff;font-size:12px}
 .cashier-payment-redesign>footer{display:flex;justify-content:flex-end;gap:8px;padding-top:11px;border-top:1px solid #363d42}
 @media(max-width:650px){.cashier-payment-layout{grid-template-columns:1fr;gap:12px}.cashier-payment-left{gap:9px}.cashier-payment-redesign{width:100%;max-height:94dvh;padding:15px 14px calc(15px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}.cashier-payment-redesign .cashier-payment-methods{grid-template-columns:repeat(3,minmax(0,1fr))}.cashier-payment-redesign .cashier-payment-methods button{justify-content:center;min-height:43px;padding:5px;font-size:9px}.cashier-payment-method-order{display:grid;grid-template-columns:1fr 1fr}.cashier-payment-method-order>span{grid-column:1/-1}.cashier-payment-redesign .cashier-number-pad{grid-auto-rows:minmax(38px,1fr)}}
+
+/* Cobro a pantalla completa: el tamaño no cambia entre Efectivo, QR y Mixto. */
+.cashier-page:not(.is-opening) .cashier-payment-overlay:has(.cashier-payment-redesign){padding:0;place-items:stretch}
+.cashier-page:not(.is-opening) .cashier-payment-redesign,
+.cashier-page:not(.is-opening) .cashier-payment-redesign.is-single-payment{width:100vw;max-width:none;height:100dvh;max-height:none;min-height:0;overflow:hidden;border-radius:0;padding:22px 32px;gap:12px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-layout{flex:1;min-height:0;grid-template-columns:minmax(250px,320px) minmax(0,1fr);gap:20px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-left,
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-right{min-height:0;gap:9px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-customer input{height:38px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-mix-status{padding:10px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-methods{gap:6px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-methods button{min-height:40px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-method-order{gap:5px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-method-order button{min-height:34px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-due{padding:11px 14px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-split-summary>div{padding:10px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-split-fields label,
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-single-amount{padding:9px;gap:5px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-given{min-height:48px;padding:7px 10px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-validity{padding:7px 9px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-pad{gap:7px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-number-pad{grid-auto-rows:minmax(38px,1fr);gap:6px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-number-pad button{min-height:38px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-pad-actions button{min-height:36px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-change{padding:8px 10px}
+
+@media(max-width:650px){
+  .cashier-page:not(.is-opening) .cashier-payment-redesign,
+  .cashier-page:not(.is-opening) .cashier-payment-redesign.is-single-payment{width:100vw;height:100dvh;padding:12px 10px calc(12px + env(safe-area-inset-bottom));border-radius:0}
+  .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-layout{grid-template-columns:minmax(130px,.72fr) minmax(0,1.28fr);gap:8px}
+  .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-left,
+  .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-right{gap:6px}
+  .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-methods button{min-height:36px;padding:4px;font-size:8px}
+  .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-method-order button{min-height:31px;padding:0 6px;font-size:8px}
+  .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-customer input{height:34px;font-size:10px}
+  .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-due strong{font-size:19px}
+  .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-split-summary strong{font-size:12px}
+  .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-split-fields label,
+  .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-single-amount{padding:6px;font-size:8px}
+  .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-split-fields input,
+  .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-single-amount input{font-size:14px}
+  .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-given{min-height:42px;font-size:8px}
+  .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-validity{font-size:8px}
+  .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-number-pad button{min-height:31px;font-size:13px}
+  .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-pad-actions button{min-height:31px;font-size:8px}
+  .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-change{font-size:8px}
+}
