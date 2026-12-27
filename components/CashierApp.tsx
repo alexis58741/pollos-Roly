@@ -431,7 +431,7 @@ export default function CashierApp() {
     });
   }
 
-  if (!data) return <main className="cashier-loading"><ChefHat size={38} /><p>{error || 'Cargando caja…'}</p>{error && <button className="button" onClick={() => void refresh()}>Volver a intentar</button>}</main>;
+  if (!data) return <main className={`cashier-loading ${lightMode ? 'cashier-light-mode' : ''}`}><ChefHat size={38} /><p>{error || 'Cargando caja…'}</p>{error && <button className="button" onClick={() => void refresh()}>Volver a intentar</button>}</main>;
 
   const shift = data.shift;
   const noticeOverlay = activeNotice && <div className="cashier-notice-overlay" role="presentation" onClick={() => setActiveNotice(null)}><section className={`cashier-notice-popover priority-${activeNotice.priority.toLowerCase()}`} role="dialog" aria-modal="true" aria-labelledby="cashier-notice-title" onClick={event => event.stopPropagation()}><button className="cashier-notice-close" aria-label="Cerrar aviso" onClick={() => setActiveNotice(null)}><X size={18}/></button><span className="cashier-notice-kicker"><Bell size={15}/> AVISO DEL ADMINISTRADOR · {activeNotice.priority}</span><h2 id="cashier-notice-title">{activeNotice.title}</h2><p>{activeNotice.body}</p><small>Este aviso se cerrará automáticamente en 5 segundos.</small><div className="cashier-notice-progress" /></section></div>;

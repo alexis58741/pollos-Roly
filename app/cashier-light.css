@@ -1,7 +1,56 @@
-/* Presentación clara del punto de venta. No altera estados ni operaciones. */
+/* El selector del cajero cambia la paleta sin cambiar las dimensiones de los controles. */
+.cashier-page {
+  --cash-bg: #f8f9fb;
+  --cash-ink: #111827;
+  --cash-label: #344054;
+  --cash-muted: #667085;
+  --cash-line: #e5e7eb;
+  --cash-outline: #d0d5dd;
+  --cash-panel: #fff;
+  --cash-control: #fff;
+  --cash-inset: #f9fafb;
+  --cash-search: #f2f4f7;
+  --cash-accent: #e30613;
+  --cash-accent-bg: #fff1f0;
+  --cash-positive: #15803d;
+  --cash-negative: #b42318;
+  --cash-detail: #b54708;
+  --cash-history: #000;
+  --cash-success-bg: #f0fdf4;
+  --cash-success-line: #bbf7d0;
+  --cash-error-bg: #fef2f2;
+  --cash-error-line: #fecaca;
+  --cash-warm-bg: #fff7ed;
+  --cash-warm-line: #fed7aa;
+}
+
+.cashier-page:not(.cashier-light-mode) {
+  color-scheme: dark;
+  --cash-bg: #0f141b;
+  --cash-ink: #fff;
+  --cash-label: #edf1f7;
+  --cash-muted: #bdc7d5;
+  --cash-line: #394452;
+  --cash-outline: #526175;
+  --cash-panel: #191f28;
+  --cash-control: #232c38;
+  --cash-inset: #111821;
+  --cash-search: #101720;
+  --cash-accent: #ff858d;
+  --cash-accent-bg: #48242e;
+  --cash-positive: #72e4a4;
+  --cash-negative: #ff9b99;
+  --cash-detail: #ffc185;
+  --cash-history: #fff;
+  --cash-success-bg: #123329;
+  --cash-success-line: #286b52;
+  --cash-error-bg: #401e27;
+  --cash-error-line: #863844;
+  --cash-warm-bg: #382b1e;
+  --cash-warm-line: #805831;
+}
 .cashier-page:not(.is-opening){
-  --cash-ink:#111827;--cash-muted:#667085;--cash-line:#e5e7eb;
-  min-height:100dvh;padding:0 28px 24px;background:#f8f9fb;color:#111827
+  min-height:100dvh;padding:0 28px 24px;background:var(--cash-bg);color:var(--cash-ink)
 }
 .cashier-page:not(.is-opening) .cashier-header{
   height:76px;margin:0 -28px;padding:0 30px;gap:18px;
@@ -15,25 +64,22 @@
 .cashier-page:not(.is-opening) .cashier-brand>strong{font-size:17px}
 .cashier-page:not(.is-opening) .cashier-brand>strong small{color:#fff;letter-spacing:1.25px}
 .cashier-page:not(.is-opening) .cashier-shift-pill{margin-left:auto;padding:8px 12px;border-color:#ffffff66;background:#ffffff20;color:#fff}
-.cashier-page:not(.is-opening) .cashier-shift-pill.is-open{border-color:#b9f2c6;background:#e9f9ed;color:#137333}
+.cashier-page:not(.is-opening) .cashier-shift-pill.is-open{border-color:var(--cash-success-line);background:var(--cash-success-bg);color:var(--cash-positive)}
 .cashier-page:not(.is-opening) .cashier-shift-pill i{background:#fef3c7}
 .cashier-page:not(.is-opening) .cashier-shift-pill.is-open i{background:#16a34a}
 .cashier-page .cashier-install-button{display:inline-flex;align-items:center;gap:7px;flex:none;padding:8px 12px;border:1px solid #ffffff66;border-radius:10px;color:#fff;background:#ffffff18;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .cashier-page .cashier-install-button:hover{background:#ffffff2b}
 .cashier-page .cashier-theme-button{display:grid;place-items:center;width:38px;height:38px;flex:none;border:1px solid #ffffff66;border-radius:50%;color:#fff;background:#ffffff18;cursor:pointer}
 .cashier-page .cashier-theme-button:hover{background:#ffffff2b}
-.cashier-page:not(.cashier-light-mode),.cashier-page:not(.cashier-light-mode) .cashier-sales-layout>.cashier-catalog,.cashier-page:not(.cashier-light-mode) .cashier-sales-side,.cashier-page:not(.cashier-light-mode) .cashier-cash-card{background:#111418;color:#f3f4f6}
-.cashier-page:not(.cashier-light-mode) .cashier-sales-layout>.cashier-catalog,.cashier-page:not(.cashier-light-mode) .cashier-sales-side,.cashier-page:not(.cashier-light-mode) .cashier-cash-card{border-color:#30343a}
-.cashier-page:not(.cashier-light-mode) .cashier-sales-layout p,.cashier-page:not(.cashier-light-mode) .cashier-cash-card p{color:#aeb5bf}
 .cashier-page .cashier-install-button .sidebar-install-icon{display:grid;place-items:center}
-.cashier-page .cashier-install-dialog{width:min(440px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;overflow:auto;border:1px solid #e8e8ec;border-radius:16px;color:#121826;background:#fff;box-shadow:0 24px 80px #10182833}
+.cashier-page .cashier-install-dialog{width:min(440px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;overflow:auto;border:1px solid var(--cash-line);border-radius:16px;color:var(--cash-ink);background:var(--cash-panel);box-shadow:0 24px 80px #10182833}
 .cashier-page .cashier-install-dialog::backdrop{background:#10182885;backdrop-filter:blur(3px)}
-.cashier-page .cashier-install-dialog .install-guide-heading{display:flex;align-items:center;gap:12px;padding:20px;border-bottom:1px solid #e8e8ec}
+.cashier-page .cashier-install-dialog .install-guide-heading{display:flex;align-items:center;gap:12px;padding:20px;border-bottom:1px solid var(--cash-line)}
 .cashier-page .cashier-install-dialog .install-guide-heading>div{min-width:0;flex:1}
-.cashier-page .cashier-install-dialog .install-guide-heading h2{color:#121826;font-size:16px}
-.cashier-page .cashier-install-dialog .install-guide-heading p{margin-top:5px;color:#667085;font-size:11px;line-height:1.5}
-.cashier-page .cashier-install-dialog .install-guide-content{display:grid;gap:14px;padding:20px;color:#344054;font-size:13px;line-height:1.7}
-.cashier-page .cashier-install-dialog .install-guide-note{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border:1px solid #e8e8ec;border-radius:9px;color:#667085;background:#f8f9fb;font-size:11px}
+.cashier-page .cashier-install-dialog .install-guide-heading h2{color:var(--cash-ink);font-size:16px}
+.cashier-page .cashier-install-dialog .install-guide-heading p{margin-top:5px;color:var(--cash-muted);font-size:11px;line-height:1.5}
+.cashier-page .cashier-install-dialog .install-guide-content{display:grid;gap:14px;padding:20px;color:var(--cash-label);font-size:13px;line-height:1.7}
+.cashier-page .cashier-install-dialog .install-guide-note{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border:1px solid var(--cash-line);border-radius:9px;color:var(--cash-muted);background:var(--cash-bg);font-size:11px}
 .cashier-page .cashier-install-dialog .install-guide-actions{display:flex;justify-content:flex-end;padding:0 20px 20px}
 .cashier-page:not(.is-opening) .cashier-avatar{width:38px;height:38px;flex-basis:38px;background:#ffffff28;color:#fff}
 .cashier-page:not(.is-opening) .cashier-header-user>span:nth-child(2),.cashier-page:not(.is-opening) .cashier-header-user>span:nth-child(2) small{color:#fff}
@@ -45,28 +91,24 @@
 .cashier-page:not(.is-opening) .cashier-sales-heading{min-height:106px;margin-bottom:14px;overflow:visible}
 .cashier-page:not(.is-opening) .cashier-sales-heading-art{top:-30px;right:120px;width:min(36vw,430px);height:130px;opacity:.55}
 .cashier-page:not(.is-opening) .cashier-sales-title{grid-template-columns:48px minmax(0,1fr);column-gap:11px}
-.cashier-page:not(.is-opening) .cashier-sales-title>.eyebrow{color:#e30613}
-.cashier-page:not(.is-opening) .cashier-sales-title>.eyebrow span{color:#98a2b3}
-.cashier-page:not(.is-opening) .cashier-sales-title-icon{width:48px;height:48px;border:0;border-radius:13px;background:#fee2e2;color:#e30613;box-shadow:none}
-.cashier-page:not(.is-opening) .cashier-sales-title h1,.cashier-page:not(.is-opening) .cashier-cash-heading h1{color:#111827;font-size:28px}
-.cashier-page:not(.is-opening) .cashier-sales-title div p{color:#667085}
-.cashier-page:not(.is-opening):not(.cashier-light-mode) .cashier-sales-title h1,
-.cashier-page:not(.is-opening):not(.cashier-light-mode) .cashier-cash-heading h1{color:#f3f4f6}
-.cashier-page:not(.is-opening):not(.cashier-light-mode) .cashier-sales-title div p{color:#b8c2d0}
-.cashier-page:not(.is-opening):not(.cashier-light-mode) .cashier-sales-title>.eyebrow{color:#ff747d}
+.cashier-page:not(.is-opening) .cashier-sales-title>.eyebrow{color:var(--cash-accent)}
+.cashier-page:not(.is-opening) .cashier-sales-title>.eyebrow span{color:var(--cash-muted)}
+.cashier-page:not(.is-opening) .cashier-sales-title-icon{width:48px;height:48px;border:0;border-radius:13px;background:var(--cash-accent-bg);color:var(--cash-accent);box-shadow:none}
+.cashier-page:not(.is-opening) .cashier-sales-title h1,.cashier-page:not(.is-opening) .cashier-cash-heading h1{color:var(--cash-ink);font-size:28px}
+.cashier-page:not(.is-opening) .cashier-sales-title div p{color:var(--cash-muted)}
 .cashier-page:not(.is-opening) .cashier-sales-heading>div:last-child{position:relative;z-index:1}
-.cashier-page:not(.is-opening) .cashier-refresh{border-color:#e5e7eb;background:#fff;color:#344054}
-.cashier-page:not(.is-opening) .cashier-refresh:hover{background:#f9fafb}
+.cashier-page:not(.is-opening) .cashier-refresh{border-color:var(--cash-line);background:var(--cash-control);color:var(--cash-label)}
+.cashier-page:not(.is-opening) .cashier-refresh:hover{background:var(--cash-inset)}
 .cashier-page:not(.is-opening) .cashier-close-shortcut{border:1px solid #e30613;background:#e30613;color:#fff;box-shadow:0 4px 12px #e3061326}
 .cashier-page:not(.is-opening) .cashier-close-shortcut:hover{background:#c9000b}
 .cashier-page:not(.is-opening) .cashier-sales-layout{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;align-items:stretch}
 .cashier-page:not(.is-opening) .cashier-sales-layout>.cashier-catalog,.cashier-page:not(.is-opening) .cashier-sales-side{
-  min-width:0;padding:18px;border:1px solid #e5e7eb;border-radius:16px;background:#fff;
-  color:#111827;box-shadow:0 4px 18px #1018280a
+  min-width:0;padding:18px;border:1px solid var(--cash-line);border-radius:16px;background:var(--cash-panel);
+  color:var(--cash-ink);box-shadow:0 4px 18px #1018280a
 }
-.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-catalog-heading h2,.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-section-heading h2{color:#111827;font-size:17px}
-.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-catalog-heading h2 svg{color:#e30613}
-.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-catalog-heading p,.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-section-heading p{color:#667085}
+.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-catalog-heading h2,.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-section-heading h2{color:var(--cash-ink);font-size:17px}
+.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-catalog-heading h2 svg{color:var(--cash-accent)}
+.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-catalog-heading p,.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-section-heading p{color:var(--cash-muted)}
 .cashier-page:not(.is-opening) .cashier-sales-layout .cashier-catalog-tools{gap:12px;margin:14px 0}
 .cashier-page:not(.is-opening) .cashier-sales-layout .cashier-search {
   display:flex;
@@ -76,117 +118,121 @@
   width:100%;
   min-height:36px;
   padding:0 12px;
-  border:1px solid #d0d5dd;
+  border:1px solid var(--cash-outline);
   border-radius:10px;
-  background:#f2f4f7;
-  color:#667085;
+  background:var(--cash-search);
+  color:var(--cash-muted);
 }
 .cashier-page:not(.is-opening) .cashier-sales-layout .cashier-search svg{flex:none}
-.cashier-page:not(.is-opening) .cashier-search input{background:transparent;color:#111827}
+.cashier-page:not(.is-opening) .cashier-search input{background:transparent;color:var(--cash-ink)}
 .cashier-page:not(.is-opening) .cashier-sales-layout .cashier-search input {
   flex:1;
   padding:6px 0;
 }
-.cashier-page:not(.is-opening) .cashier-search input::placeholder{color:#667085}
+.cashier-page:not(.is-opening) .cashier-search input::placeholder{color:var(--cash-muted)}
 .cashier-page:not(.is-opening) .cashier-sales-layout .cashier-categories{gap:7px;padding:0 0 2px;scrollbar-width:thin}
-.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-categories button{min-width:0;padding:9px 12px;border:1px solid #e5e7eb;border-radius:22px;background:#fff;color:#344054;font-size:10px}
-.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-categories button:hover{border-color:#fda29b;background:#fff5f4}
+.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-categories button{min-width:0;padding:9px 12px;border:1px solid var(--cash-line);border-radius:22px;background:var(--cash-control);color:var(--cash-label);font-size:10px}
+.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-categories button:hover{border-color:#fda29b;background:var(--cash-accent-bg)}
 .cashier-page:not(.is-opening) .cashier-sales-layout .cashier-categories button.selected{border-color:#e30613;background:#e30613;color:#fff;box-shadow:0 3px 9px #e3061326}
 .cashier-page:not(.is-opening) .cashier-sales-layout .cashier-product-grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:11px}
-.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-product{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;min-height:0;padding:0;overflow:hidden;border:1px solid #e5e7eb;border-radius:12px;background:#fff;color:#111827;box-shadow:0 2px 8px #10182808}
+.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-product{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;min-height:0;padding:0;overflow:hidden;border:1px solid var(--cash-line);border-radius:12px;background:var(--cash-control);color:var(--cash-ink);box-shadow:0 2px 8px #10182808}
 .cashier-page:not(.is-opening) .cashier-sales-layout .cashier-product:not(:disabled):hover{border-color:#fda29b;box-shadow:0 7px 18px #10182812;transform:translateY(-2px)}
-.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-product-photo{width:100%;height:auto;aspect-ratio:1.38;border-radius:0;background:#f2f4f7;color:#e30613}
+.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-product-photo{width:100%;height:auto;aspect-ratio:1.38;border-radius:0;background:var(--cash-search);color:var(--cash-accent)}
 .cashier-page:not(.is-opening) .cashier-sales-layout .cashier-product-photo img{object-fit:cover}
 .cashier-page:not(.is-opening) .cashier-sales-layout .cashier-product-info{gap:4px;padding:9px 10px 13px}
-.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-product-info strong{padding-right:27px;color:#111827;font-size:12px}
-.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-product-info small{color:#667085;font-size:9px}
-.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-product-info b{color:#e30613;font-size:14px}
+.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-product-info strong{padding-right:27px;color:var(--cash-ink);font-size:12px}
+.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-product-info small{color:var(--cash-muted);font-size:9px}
+.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-product-info b{color:var(--cash-accent);font-size:14px}
 .cashier-page:not(.is-opening) .cashier-sales-layout .cashier-add{right:9px;bottom:9px;width:31px;height:31px;border-radius:50%;background:#e30613;color:#fff;box-shadow:none}
 .cashier-page:not(.is-opening) .cashier-sales-layout .cashier-add:hover{background:#c9000b}
-.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-product-qty{background:#fff0f0;color:#c9000b}
+.cashier-page:not(.is-opening) .cashier-sales-layout .cashier-product-qty{background:var(--cash-accent-bg);color:var(--cash-negative)}
 .cashier-page:not(.is-opening) .cashier-sales-side{gap:10px;max-height:calc(100dvh - 215px);min-height:560px;overflow:hidden}
-.cashier-page:not(.is-opening) .cashier-sales-tabs{border-color:#e5e7eb}
-.cashier-page:not(.is-opening) .cashier-sales-tabs button{padding:11px 6px;color:#667085;font-size:12px}
-.cashier-page:not(.is-opening) .cashier-sales-tabs button.selected{color:#e30613}
+.cashier-page:not(.is-opening) .cashier-sales-tabs{border-color:var(--cash-line)}
+.cashier-page:not(.is-opening) .cashier-sales-tabs button{padding:11px 6px;color:var(--cash-muted);font-size:12px}
+.cashier-page:not(.is-opening) .cashier-sales-tabs button.selected{color:var(--cash-accent)}
 .cashier-page:not(.is-opening) .cashier-sales-tabs button.selected:after{height:3px;background:#e30613;box-shadow:none}
-.cashier-page:not(.is-opening) .cashier-sales-tabs button i{background:#fee2e2;color:#c9000b}
-.cashier-page:not(.is-opening) .cashier-shift-board,.cashier-page:not(.is-opening) .cashier-current-order{color:#111827}
-.cashier-page:not(.is-opening) .cashier-shift-summary article,.cashier-page:not(.is-opening) .cashier-sold-list,.cashier-page:not(.is-opening) .cashier-history-list{border-color:#e5e7eb;background:#f9fafb;color:#111827}
-.cashier-page:not(.is-opening) .cashier-shift-summary small,.cashier-page:not(.is-opening) .cashier-sold-list h3{color:#667085}
-.cashier-page:not(.is-opening) .cashier-shift-summary strong{color:#e30613}
-.cashier-page:not(.is-opening) .cashier-shift-summary article:nth-child(2) strong{color:#dc2626}
-.cashier-page:not(.is-opening) .cashier-shift-summary article:nth-child(3) strong{color:#16a34a}
-.cashier-page:not(.is-opening) .cashier-sold-list>div{border-color:#e5e7eb}
-.cashier-page:not(.is-opening) .cashier-sold-list>div strong,.cashier-page:not(.is-opening) .cashier-order-ticket strong,.cashier-page:not(.is-opening) .cashier-order-description strong{color:#111827}
-.cashier-page:not(.is-opening) .cashier-sold-list>div span{color:#b54708}
-.cashier-page:not(.is-opening) .cashier-sold-list>div b{color:#15803d}
-.cashier-page:not(.is-opening) .cashier-history-filters button{border-color:#e5e7eb;color:#475467;background:#fff}
+.cashier-page:not(.is-opening) .cashier-sales-tabs button i{background:var(--cash-accent-bg);color:var(--cash-negative)}
+.cashier-page:not(.is-opening) .cashier-shift-board,.cashier-page:not(.is-opening) .cashier-current-order{color:var(--cash-ink)}
+.cashier-page:not(.is-opening) .cashier-shift-summary article,.cashier-page:not(.is-opening) .cashier-sold-list,.cashier-page:not(.is-opening) .cashier-history-list{border-color:var(--cash-line);background:var(--cash-inset);color:var(--cash-ink)}
+.cashier-page:not(.is-opening) .cashier-shift-summary small,.cashier-page:not(.is-opening) .cashier-sold-list h3{color:var(--cash-muted)}
+.cashier-page:not(.is-opening) .cashier-shift-summary strong{color:var(--cash-accent)}
+.cashier-page:not(.is-opening) .cashier-shift-summary article:nth-child(2) strong{color:var(--cash-negative)}
+.cashier-page:not(.is-opening) .cashier-shift-summary article:nth-child(3) strong{color:var(--cash-positive)}
+.cashier-page:not(.is-opening) .cashier-sold-list>div{border-color:var(--cash-line);font-size:11px}
+.cashier-page:not(.is-opening) .cashier-sold-list>div strong,.cashier-page:not(.is-opening) .cashier-order-ticket strong,.cashier-page:not(.is-opening) .cashier-order-description strong{color:var(--cash-ink)}
+.cashier-page:not(.is-opening) .cashier-sold-list>div span{color:var(--cash-detail)}
+.cashier-page:not(.is-opening) .cashier-sold-list>div b{color:var(--cash-positive)}
+.cashier-page:not(.is-opening) .cashier-history-filters button{border-color:var(--cash-line);color:var(--cash-label);background:var(--cash-control);font-size:10px}
 .cashier-page:not(.is-opening) .cashier-history-filters button.selected{border-color:#e30613;background:#e30613;color:#fff}
-.cashier-page:not(.is-opening) .cashier-history-tools>label{border-color:#d0d5dd;background:#fff;color:#667085}
-.cashier-page:not(.is-opening) .cashier-history-tools input{color:#111827}
-.cashier-page:not(.is-opening) .cashier-history-tools input::placeholder{color:#667085}
-.cashier-page:not(.is-opening) .cashier-order-history article{border-color:#e5e7eb}
-.cashier-page:not(.is-opening) .cashier-order-ticket small,.cashier-page:not(.is-opening) .cashier-order-description small{color:#667085}
-.cashier-page:not(.is-opening) .cashier-order-amount{color:#111827}
-.cashier-page:not(.is-opening) .cashier-order-actions button{border-color:#e5e7eb;background:#fff;color:#475467}
-.cashier-page:not(.is-opening) .cashier-order-actions button:hover{border-color:#fda29b;color:#c9000b}
+.cashier-page:not(.is-opening) .cashier-history-tools>label{flex-direction:row;border-color:var(--cash-outline);background:var(--cash-control);color:var(--cash-muted)}
+.cashier-page:not(.is-opening) .cashier-history-tools input{flex:1;padding:3px 0;color:var(--cash-ink);font-size:11px}
+.cashier-page:not(.is-opening) .cashier-history-tools input::placeholder{color:var(--cash-muted)}
+.cashier-page:not(.is-opening) .cashier-order-history article{grid-template-columns:max-content minmax(0,1fr) auto;border-color:var(--cash-line)}
+.cashier-page:not(.is-opening) .cashier-order-ticket small,.cashier-page:not(.is-opening) .cashier-order-description small{color:var(--cash-muted)}
+.cashier-page:not(.is-opening) .cashier-order-actions button{border-color:var(--cash-line);background:var(--cash-control);color:var(--cash-label)}
+.cashier-page:not(.is-opening) .cashier-order-actions button:hover{border-color:#fda29b;color:var(--cash-negative)}
 .cashier-page:not(.is-opening) .cashier-current-order .cashier-cart-lines{min-height:160px}
-.cashier-page:not(.is-opening) .cashier-current-order .cashier-cart-line{border-color:#e5e7eb}
-.cashier-page:not(.is-opening) .cashier-line-info strong{color:#111827}
-.cashier-page:not(.is-opening) .cashier-line-info small,.cashier-page:not(.is-opening) .cashier-current-order .cashier-customer{color:#667085}
-.cashier-page:not(.is-opening) .cashier-line-customization{color:#b54708}
-.cashier-page:not(.is-opening) .cashier-quantity{border-color:#d0d5dd;background:#fff}
-.cashier-page:not(.is-opening) .cashier-quantity button{color:#475467}
-.cashier-page:not(.is-opening) .cashier-customer input,.cashier-page:not(.is-opening) .cashier-current-order .cashier-customer input{border-color:#d0d5dd;background:#fff;color:#111827}
+.cashier-page:not(.is-opening) .cashier-current-order .cashier-cart-line{border-color:var(--cash-line)}
+.cashier-page:not(.is-opening) .cashier-line-info strong,.cashier-page:not(.is-opening) .cashier-line-total{color:var(--cash-ink);font-size:12px}
+.cashier-page:not(.is-opening) .cashier-line-info small,.cashier-page:not(.is-opening) .cashier-current-order .cashier-customer{color:var(--cash-muted);font-size:11px}
+.cashier-page:not(.is-opening) .cashier-line-customization{color:var(--cash-detail);font-size:11px}
+.cashier-page:not(.is-opening) .cashier-quantity{border-color:var(--cash-outline);background:var(--cash-control);font-size:12px}
+.cashier-page:not(.is-opening) .cashier-quantity button{color:var(--cash-label)}
+.cashier-page:not(.is-opening) .cashier-customer input,.cashier-page:not(.is-opening) .cashier-current-order .cashier-customer input{border-color:var(--cash-outline);background:var(--cash-control);color:var(--cash-ink)}
 .cashier-page:not(.is-opening) .cashier-customer input::placeholder{color:#98a2b3}
 .cashier-page:not(.is-opening) .cashier-cart-empty{color:#98a2b3}
-.cashier-page:not(.is-opening) .cashier-cart-empty p{color:#344054}
-.cashier-page:not(.is-opening) .cashier-cart-empty small{color:#667085}
-.cashier-page:not(.is-opening) .cashier-current-order .cashier-checkout{border-color:#e5e7eb}
-.cashier-page:not(.is-opening) .cashier-total span{color:#344054}
-.cashier-page:not(.is-opening) .cashier-total strong{color:#e30613}
+.cashier-page:not(.is-opening) .cashier-cart-empty p{color:var(--cash-label)}
+.cashier-page:not(.is-opening) .cashier-cart-empty small{color:var(--cash-muted)}
+.cashier-page:not(.is-opening) .cashier-current-order .cashier-checkout{border-color:var(--cash-line)}
+.cashier-page:not(.is-opening) .cashier-total span{color:var(--cash-label)}
+.cashier-page:not(.is-opening) .cashier-total strong{color:var(--cash-accent)}
 .cashier-page:not(.is-opening) .cashier-submit{border-color:#e30613;background:#e30613;color:#fff;box-shadow:0 5px 14px #e3061326}
 .cashier-page:not(.is-opening) .cashier-submit:hover:not(:disabled){background:#c9000b}
-.cashier-page:not(.is-opening) .cashier-submit:disabled{border-color:#e5e7eb;background:#e5e7eb;color:#98a2b3;box-shadow:none;opacity:1}
-.cashier-page:not(.is-opening) .cashier-text-button{color:#c9000b}
-.cashier-page:not(.is-opening) .cashier-footer{color:#667085}
-.cashier-page:not(.is-opening) .cashier-empty{color:#667085}
-.cashier-page:not(.is-opening) .cashier-cash-card,.cashier-page:not(.is-opening) .cashier-cash-card>p,.cashier-page:not(.is-opening) .cashier-cash-card-heading p{color:#344054}
-.cashier-page:not(.is-opening) .cashier-cash-numbers>div,.cashier-page:not(.is-opening) .cashier-expected{background:#f9fafb;color:#344054}
+.cashier-page:not(.is-opening) .cashier-submit:disabled{border-color:var(--cash-line);background:var(--cash-line);color:#98a2b3;box-shadow:none;opacity:1}
+.cashier-page:not(.is-opening) .cashier-text-button{color:var(--cash-negative)}
+.cashier-page:not(.is-opening) .cashier-footer{color:var(--cash-muted)}
+.cashier-page:not(.is-opening) .cashier-empty{color:var(--cash-muted)}
+.cashier-page:not(.is-opening) .cashier-cash-card,.cashier-page:not(.is-opening) .cashier-cash-card>p,.cashier-page:not(.is-opening) .cashier-cash-card-heading p{color:var(--cash-label)}
+.cashier-page:not(.is-opening) .cashier-cash-numbers>div,.cashier-page:not(.is-opening) .cashier-expected{background:var(--cash-inset);color:var(--cash-label)}
+.cashier-page:not(.is-opening) .cashier-cash-card{background:var(--cash-panel);color:var(--cash-ink);border-color:var(--cash-line)}
+.cashier-page:not(.is-opening) .cashier-cash-card .button.primary{background:#e30613;border-color:#e30613}
+.cashier-page:not(.is-opening) .cashier-expected strong{color:var(--cash-detail)}
+.cashier-page:not(.is-opening) .cashier-cash-heading .eyebrow{color:var(--cash-accent)}
+.cashier-page:not(.is-opening) :is(.cashier-count,.cashier-cash-numbers small,.cashier-cash-card label,.cashier-product-info del){color:var(--cash-muted)}
 
-/* Cobro y personalización conservan los controles pero usan superficies claras. */
+/* Cobro y personalización del pedido. */
 .cashier-payment-overlay,.cashier-chicken-overlay{background:#10182866;backdrop-filter:blur(3px)}
-.cashier-payment-dialog,.cashier-chicken-dialog{border-color:#e5e7eb;background:#fff;color:#111827;box-shadow:0 24px 80px #10182830}
-.cashier-payment-dialog>header,.cashier-chicken-dialog>header{border-color:#e5e7eb}
-.cashier-payment-dialog>header small,.cashier-chicken-dialog>header small{color:#e30613}
-.cashier-payment-dialog>header h2,.cashier-chicken-dialog>header h2{color:#111827}
-.cashier-payment-dialog>header>button,.cashier-chicken-dialog>header>button{border-color:#e5e7eb;background:#fff;color:#475467}
-.cashier-payment-due{border-color:#e5e7eb;background:#f9fafb}
-.cashier-payment-due span{color:#475467}
-.cashier-payment-due strong{color:#e30613}
-.cashier-exact-payment{border-color:#e30613;background:#fff;color:#e30613}
-.cashier-exact-payment:hover:not(:disabled){background:#fff1f0}
-.cashier-payment-methods button{border-color:#e5e7eb;background:#fff;color:#344054}
+.cashier-payment-dialog,.cashier-chicken-dialog{border-color:var(--cash-line);background:var(--cash-panel);color:var(--cash-ink);box-shadow:0 24px 80px #10182830}
+.cashier-payment-dialog>header,.cashier-chicken-dialog>header{border-color:var(--cash-line)}
+.cashier-payment-dialog>header small,.cashier-chicken-dialog>header small{color:var(--cash-accent)}
+.cashier-payment-dialog>header h2,.cashier-chicken-dialog>header h2{color:var(--cash-ink)}
+.cashier-payment-dialog>header>button,.cashier-chicken-dialog>header>button{border-color:var(--cash-line);background:var(--cash-control);color:var(--cash-label)}
+.cashier-payment-due{border-color:var(--cash-line);background:var(--cash-inset)}
+.cashier-payment-due span{color:var(--cash-label)}
+.cashier-payment-due strong{color:var(--cash-accent)}
+.cashier-exact-payment{border-color:#e30613;background:var(--cash-control);color:var(--cash-accent)}
+.cashier-exact-payment:hover:not(:disabled){background:var(--cash-accent-bg)}
+.cashier-payment-methods button{border-color:var(--cash-line);background:var(--cash-control);color:var(--cash-label)}
 .cashier-payment-methods button.selected{border-color:#e30613;background:#e30613;color:#fff;box-shadow:0 4px 12px #e3061328}
-.cashier-payment-given,.cashier-payment-splits,.cashier-payment-card-note{border-color:#e5e7eb;background:#f9fafb;color:#344054}
-.cashier-payment-given>span,.cashier-payment-split-fields label span{color:#667085}
-.cashier-payment-given input,.cashier-payment-split-fields input{color:#111827}
+.cashier-payment-given,.cashier-payment-splits,.cashier-payment-card-note{border-color:var(--cash-line);background:var(--cash-inset);color:var(--cash-label)}
+.cashier-payment-given>span,.cashier-payment-split-fields label span{color:var(--cash-muted)}
+.cashier-payment-given input,.cashier-payment-split-fields input{color:var(--cash-ink)}
 .cashier-payment-given.active,.cashier-payment-split-fields label.active{border-color:#e30613;box-shadow:0 0 0 2px #e3061318}
-.cashier-payment-split-heading{color:#344054}
-.cashier-payment-split-heading span{color:#b54708}
-.cashier-payment-split-fields label{border-color:#e5e7eb;background:#fff;color:#475467}
-.cashier-payment-card-note{color:#475467}
-.cashier-payment-card-note strong{color:#111827}
-.cashier-payment-card-note small{color:#667085}
-.cashier-payment-results>div{border-color:#e5e7eb;background:#fff}
-.cashier-payment-results span{color:#667085}
-.cashier-payment-results strong{color:#111827}
-.cashier-payment-results .cashier-change{border-color:#bbf7d0;background:#f0fdf4}
-.cashier-payment-results .cashier-change strong{color:#15803d}
-.cashier-number-pad button,.cashier-quick-pad button{border-color:#e5e7eb;background:#f9fafb;color:#344054}
-.cashier-quick-pad button{color:#b54708}
-.cashier-payment-dialog>footer{border-color:#e5e7eb}
-.cashier-payment-cancel{border-color:#e5e7eb;background:#fff;color:#344054}
+.cashier-payment-split-heading{color:var(--cash-label)}
+.cashier-payment-split-heading span{color:var(--cash-detail)}
+.cashier-payment-split-fields label{border-color:var(--cash-line);background:var(--cash-control);color:var(--cash-label)}
+.cashier-payment-card-note{color:var(--cash-label)}
+.cashier-payment-card-note strong{color:var(--cash-ink)}
+.cashier-payment-card-note small{color:var(--cash-muted)}
+.cashier-payment-results>div{border-color:var(--cash-line);background:var(--cash-control)}
+.cashier-payment-results span{color:var(--cash-muted)}
+.cashier-payment-results strong{color:var(--cash-ink)}
+.cashier-payment-results .cashier-change{border-color:var(--cash-success-line);background:var(--cash-success-bg)}
+.cashier-payment-results .cashier-change strong{color:var(--cash-positive)}
+.cashier-number-pad button,.cashier-quick-pad button{border-color:var(--cash-line);background:var(--cash-inset);color:var(--cash-label)}
+.cashier-quick-pad button{color:var(--cash-detail)}
+.cashier-payment-dialog>footer{border-color:var(--cash-line)}
+.cashier-payment-cancel{border-color:var(--cash-line);background:var(--cash-control);color:var(--cash-label)}
 .cashier-payment-confirm{border-color:#e30613;background:#e30613;color:#fff;box-shadow:0 5px 14px #e3061326}
 .cashier-payment-confirm:hover:not(:disabled){background:#c9000b}
 .cashier-page:not(.is-opening) .cashier-stock-open-button{border-color:#e30613;background:#e30613;color:#fff;box-shadow:0 4px 12px #e3061326}
@@ -197,79 +243,83 @@
 .cashier-page:not(.is-opening) .cashier-piece-remove-button:hover{background:#ffe4e6;color:#881337}
 .chicken-stock-dialog{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,700px);gap:13px 18px;padding:22px}
 .chicken-stock-dialog>header,.chicken-stock-dialog>.cashier-stock-description,.chicken-stock-dialog>.cashier-stock-piece-grid,.chicken-stock-dialog>footer{grid-column:1/-1;grid-row:auto}
-.chicken-stock-dialog>.cashier-stock-description{margin:0;color:#475467;font-size:13px;line-height:1.5}
+.chicken-stock-dialog>.cashier-stock-description{margin:0;color:var(--cash-label);font-size:13px;line-height:1.5}
 .cashier-stock-piece-grid{display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.cashier-stock-prep-card{padding:13px;border:1px solid #e5e7eb;border-radius:13px;background:#f9fafb}
-.cashier-stock-prep-card>strong{display:block;margin-bottom:9px;color:#101828;font-size:14px}
+.cashier-stock-prep-card{padding:13px;border:1px solid var(--cash-line);border-radius:13px;background:var(--cash-inset)}
+.cashier-stock-prep-card>strong{display:block;margin-bottom:9px;color:var(--cash-ink);font-size:14px}
 .cashier-stock-prep-card>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.cashier-stock-prep-card p{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:7px 9px;border:1px solid #eaecf0;border-radius:8px;background:#fff;color:#475467;font-size:12px}
-.cashier-stock-prep-card p b{color:#101828;font-variant-numeric:tabular-nums}
-.chicken-stock-dialog>.cashier-stock-quantity{grid-column:auto;grid-row:auto;display:flex;flex-direction:column;gap:7px;color:#344054;font-size:12px;font-weight:750}
-.cashier-stock-quantity input{width:100%;height:46px;padding:0 12px;border:1px solid #d0d5dd;border-radius:10px;outline:0;background:#fff;color:#101828;font-size:16px;font-weight:700}
+.cashier-stock-prep-card p{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:7px 9px;border:1px solid var(--cash-line);border-radius:8px;background:var(--cash-control);color:var(--cash-label);font-size:12px}
+.cashier-stock-prep-card p b{color:var(--cash-ink);font-variant-numeric:tabular-nums}
+.chicken-stock-dialog>.cashier-stock-quantity{grid-column:auto;grid-row:auto;display:flex;flex-direction:column;gap:7px;color:var(--cash-label);font-size:12px;font-weight:750}
+.cashier-stock-quantity input{width:100%;height:46px;padding:0 12px;border:1px solid var(--cash-outline);border-radius:10px;outline:0;background:var(--cash-control);color:var(--cash-ink);font-size:16px;font-weight:700}
 .cashier-stock-quantity input:focus{border-color:#e30613;box-shadow:0 0 0 3px #e3061317}
 .chicken-stock-dialog>footer{margin-top:3px}
 .individual-piece-dialog{width:min(100%,620px)}
+.individual-piece-dialog .cashier-stock-quantity{color:var(--cash-label)}
 .individual-preparation-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;grid-column:1/-1}
-.individual-preparation-options button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px solid #d0d5dd;border-radius:10px;background:#fff;color:#344054;font-size:13px;font-weight:800}
+.individual-preparation-options button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px solid var(--cash-outline);border-radius:10px;background:var(--cash-control);color:var(--cash-label);font-size:13px;font-weight:800}
 .individual-preparation-options button.selected{border-color:#e30613;background:#e30613;color:#fff;box-shadow:0 4px 12px #e3061328}
 .individual-piece-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 18px;grid-column:1/-1}
-.individual-piece-available{display:block;margin-top:3px;color:#667085;font-size:10px;font-weight:500}
+.individual-piece-available{display:block;margin-top:3px;color:var(--cash-muted);font-size:10px;font-weight:500}
 .individual-piece-dialog .cashier-stock-quantity input:focus{border-color:#e30613;box-shadow:0 0 0 3px #e3061317}
-@media(max-width:650px){.chicken-stock-dialog{grid-template-columns:1fr;gap:12px;width:100%;max-height:94dvh;padding:16px 14px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}.chicken-stock-dialog>header,.chicken-stock-dialog>.cashier-stock-description,.chicken-stock-dialog>.cashier-stock-piece-grid,.chicken-stock-dialog>.cashier-stock-quantity,.chicken-stock-dialog>footer{grid-column:1;grid-row:auto}.cashier-stock-piece-grid{grid-template-columns:1fr 1fr;gap:8px}.cashier-stock-prep-card{padding:9px}.cashier-stock-prep-card>div{grid-template-columns:1fr;gap:5px}.cashier-stock-prep-card p{padding:6px 7px;font-size:11px}.chicken-stock-dialog>footer{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));padding:11px 0 calc(env(safe-area-inset-bottom) + 2px);background:#fff}}
-.cashier-payment-warning{border-color:#fecaca;background:#fef2f2;color:#b42318}
-.cashier-chicken-dialog p,.cashier-choice-heading small{color:#667085}
-.cashier-choice-group{border-color:#e5e7eb;background:#fff}
-.cashier-choice-heading>b{color:#a63227}
-.cashier-cut-options button{border-color:#e5e7eb;background:#f9fafb;color:#344054}
-.cashier-cut-options button svg{color:#c2410c}
-.cashier-cut-options button.selected{border-color:#e30613;background:#fff1f0;color:#b0000a}
-.cashier-whole-preparations button{border-color:#e30613;color:#b0000a}
-.cashier-cut-stepper{border-color:#e5e7eb;background:#f9fafb;color:#344054}
-.cashier-cut-stepper.selected{border-color:#e30613;background:#fff1f0}
-.cashier-choice-heading strong{color:#111827}
-.cashier-complete-choice{color:#c9000b}
-.cashier-payment-redesign .cashier-payment-customer{color:#475467}
-.cashier-payment-redesign .cashier-payment-customer input{border-color:#d0d5dd;background:#fff;color:#101828}
+@media(max-width:650px){.chicken-stock-dialog{grid-template-columns:1fr;gap:12px;width:100%;max-height:94dvh;padding:16px 14px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}.chicken-stock-dialog>header,.chicken-stock-dialog>.cashier-stock-description,.chicken-stock-dialog>.cashier-stock-piece-grid,.chicken-stock-dialog>.cashier-stock-quantity,.chicken-stock-dialog>footer{grid-column:1;grid-row:auto}.cashier-stock-piece-grid{grid-template-columns:1fr 1fr;gap:8px}.cashier-stock-prep-card{padding:9px}.cashier-stock-prep-card>div{grid-template-columns:1fr;gap:5px}.cashier-stock-prep-card p{padding:6px 7px;font-size:11px}.chicken-stock-dialog>footer{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));padding:11px 0 calc(env(safe-area-inset-bottom) + 2px);background:var(--cash-panel)}}
+.cashier-payment-warning{border-color:var(--cash-error-line);background:var(--cash-error-bg);color:var(--cash-negative)}
+.cashier-chicken-dialog p,.cashier-choice-heading small{color:var(--cash-muted)}
+.cashier-choice-group{border-color:var(--cash-line);background:var(--cash-panel)}
+.cashier-choice-heading>b{color:var(--cash-negative)}
+.cashier-cut-options button{border-color:var(--cash-line);background:var(--cash-inset);color:var(--cash-label)}
+.cashier-cut-options button svg{color:var(--cash-detail)}
+.cashier-cut-options button.selected{border-color:#e30613;background:var(--cash-accent-bg);color:var(--cash-negative)}
+.cashier-whole-preparations button{border-color:#e30613;color:var(--cash-negative)}
+.cashier-cut-stepper{border-color:var(--cash-line);background:var(--cash-inset);color:var(--cash-label)}
+.cashier-cut-stepper.selected{border-color:#e30613;background:var(--cash-accent-bg)}
+.cashier-choice-heading strong{color:var(--cash-ink)}
+.cashier-complete-choice{color:var(--cash-negative)}
+.cashier-payment-redesign .cashier-payment-customer{color:var(--cash-label)}
+.cashier-payment-redesign .cashier-payment-customer input{border-color:var(--cash-outline);background:var(--cash-control);color:var(--cash-ink)}
 .cashier-payment-mix-status{border-color:#bfdbfe;background:#eff6ff;color:#1d4ed8}
-.cashier-payment-mix-status small{color:#475467}
-.cashier-payment-method-order>span{color:#667085}
-.cashier-payment-method-order button{border-color:#e5e7eb;background:#fff;color:#344054}
-.cashier-payment-method-order button.active{border-color:#e30613;color:#c9000b}
-.cashier-payment-split-summary>div{border-color:#e5e7eb;background:#f9fafb}
-.cashier-payment-split-summary span{color:#667085}
-.cashier-payment-split-summary strong{color:#e30613}
-.cashier-payment-redesign .cashier-payment-split-fields label,.cashier-payment-single-amount{border-color:#e5e7eb;background:#f9fafb;color:#475467}
-.cashier-payment-redesign .cashier-payment-split-fields input,.cashier-payment-single-amount input{color:#111827}
+.cashier-payment-mix-status small{color:var(--cash-label)}
+.cashier-payment-method-order>span{color:var(--cash-muted)}
+.cashier-payment-method-order button{border-color:var(--cash-line);background:var(--cash-control);color:var(--cash-label)}
+.cashier-payment-method-order button.active{border-color:#e30613;color:var(--cash-negative)}
+.cashier-payment-split-summary>div{border-color:var(--cash-line);background:var(--cash-inset)}
+.cashier-payment-split-summary span{color:var(--cash-muted)}
+.cashier-payment-split-summary strong{color:var(--cash-accent)}
+.cashier-payment-redesign .cashier-payment-split-fields label,.cashier-payment-single-amount{border-color:var(--cash-line);background:var(--cash-inset);color:var(--cash-label)}
+.cashier-payment-redesign .cashier-payment-split-fields input,.cashier-payment-single-amount input{color:var(--cash-ink)}
 .cashier-payment-redesign .cashier-payment-split-fields label.active,.cashier-payment-single-amount.active{border-color:#e30613;box-shadow:0 0 0 2px #e3061318}
-.cashier-payment-validity{border-color:#fecaca;background:#fef2f2;color:#b42318}
-.cashier-payment-validity.valid{border-color:#bbf7d0;background:#f0fdf4;color:#15803d}
-.cashier-payment-pad-actions button{border-color:#fed7aa;background:#fff7ed;color:#c2410c}
-.cashier-payment-change{border-color:#e5e7eb;color:#667085}
-.cashier-payment-change strong{color:#111827}
-.cashier-payment-redesign>footer{border-color:#e5e7eb}
+.cashier-payment-validity{border-color:var(--cash-error-line);background:var(--cash-error-bg);color:var(--cash-negative)}
+.cashier-payment-validity.valid{border-color:var(--cash-success-line);background:var(--cash-success-bg);color:var(--cash-positive)}
+.cashier-payment-pad-actions button{border-color:var(--cash-warm-line);background:var(--cash-warm-bg);color:var(--cash-detail)}
+.cashier-payment-change{border-color:var(--cash-line);color:var(--cash-muted)}
+.cashier-payment-change strong{color:var(--cash-ink)}
+.cashier-payment-redesign>footer{border-color:var(--cash-line)}
+.cashier-payment-redesign .cashier-number-pad button.clear{color:var(--cash-detail)}
+.cashier-number-pad button:last-child{color:var(--cash-accent)}
 
-/* Apertura de caja: misma cabecera horizontal y lenguaje visual claro. */
-.cashier-page.is-opening{background:#f8f9fb;color:#111827}
+/* Apertura de caja. */
+.cashier-page.is-opening{background:var(--cash-bg);color:var(--cash-ink)}
 .cashier-page.is-opening .cashier-header{height:76px;padding:0 30px;background:linear-gradient(100deg,#c9000b 0%,#e30613 55%,#ff8a3d 100%);box-shadow:0 5px 18px #b4231820}
 .cashier-page.is-opening .cashier-brand{gap:11px}
 .cashier-page.is-opening .cashier-brand>span{width:52px;height:52px;border:1px solid #ffffff88;border-radius:50%;background:#fff;overflow:hidden}
 .cashier-page.is-opening .cashier-brand-logo img{object-fit:contain}
-.cashier-page.is-opening .cashier-open-stage{min-height:calc(100dvh - 92px);background:radial-gradient(ellipse at 0 0,#fee4e2 0,transparent 40%),radial-gradient(ellipse at 100% 90%,#fff0e8 0,transparent 37%),#f8f9fb}
+.cashier-page.is-opening .cashier-open-stage{min-height:calc(100dvh - 92px)}
+.cashier-page.is-opening.cashier-light-mode .cashier-open-stage{background:radial-gradient(ellipse at 0 0,#fee4e2 0,transparent 40%),radial-gradient(ellipse at 100% 90%,#fff0e8 0,transparent 37%),#f8f9fb}
 .cashier-page.is-opening .cashier-open-stage:before,.cashier-page.is-opening .cashier-open-stage:after{border-color:#e3061318;box-shadow:none}
 .cashier-page.is-opening .cashier-open-backdrop-art{opacity:.28}
-.cashier-page.is-opening .cashier-open-card{border-color:#e5e7eb;border-radius:20px;background:#fff;color:#111827;box-shadow:0 16px 48px #10182812;backdrop-filter:none}
-.cashier-page.is-opening .cashier-open-icon{border-color:#fecaca;background:#fff1f0;color:#e30613;box-shadow:none}
-.cashier-page.is-opening .cashier-open-card>.eyebrow{color:#e30613}
-.cashier-page.is-opening .cashier-open-card h1,.cashier-page.is-opening .cashier-opening-amount{color:#111827}
-.cashier-page.is-opening .cashier-open-description{color:#667085}
-.cashier-page.is-opening .cashier-opening-amount>span{border:1px solid #fda29b;border-radius:12px;background:#fff;color:#111827;box-shadow:0 0 0 3px #e306130b}
-.cashier-page.is-opening .cashier-opening-amount b{border-color:#e5e7eb;color:#344054}
-.cashier-page.is-opening .cashier-opening-amount input{color:#111827}
+.cashier-page.is-opening .cashier-open-card{border-color:var(--cash-line);border-radius:20px;background:var(--cash-panel);color:var(--cash-ink);box-shadow:0 16px 48px #10182812;backdrop-filter:none}
+.cashier-page.is-opening .cashier-open-icon{border-color:var(--cash-error-line);background:var(--cash-accent-bg);color:var(--cash-accent);box-shadow:none}
+.cashier-page.is-opening .cashier-open-card>.eyebrow{color:var(--cash-accent)}
+.cashier-page.is-opening .cashier-open-card h1,.cashier-page.is-opening .cashier-opening-amount{color:var(--cash-ink)}
+.cashier-page.is-opening .cashier-open-description{color:var(--cash-muted)}
+.cashier-page.is-opening .cashier-opening-amount>span{border:1px solid #fda29b;border-radius:12px;background:var(--cash-control);color:var(--cash-ink);box-shadow:0 0 0 3px #e306130b}
+.cashier-page.is-opening .cashier-opening-amount b{border-color:var(--cash-line);color:var(--cash-label)}
+.cashier-page.is-opening .cashier-opening-amount input{color:var(--cash-ink)}
 .cashier-page.is-opening .cashier-opening-amount input::placeholder{color:#98a2b3}
-.cashier-page.is-opening .cashier-open-note{border-color:#fed7aa;background:#fff7ed;color:#7c2d12}
+.cashier-page.is-opening .cashier-open-note{border-color:var(--cash-warm-line);background:var(--cash-warm-bg);color:var(--cash-detail)}
 .cashier-page.is-opening .cashier-open-submit{border-color:#e30613;background:#e30613;box-shadow:0 7px 18px #e3061326}
 .cashier-page.is-opening .cashier-open-submit:hover{background:#c9000b}
-.cashier-page.is-opening .cashier-open-success,.cashier-page.is-opening .cashier-footer{color:#667085}
+.cashier-page.is-opening .cashier-open-success,.cashier-page.is-opening .cashier-footer{color:var(--cash-muted)}
 
 @media(max-width:900px){
   .cashier-page:not(.is-opening) .cashier-sales-layout{grid-template-columns:1fr}
@@ -335,6 +385,77 @@
   .cashier-page.is-opening .cashier-open-backdrop-art{display:none}
 }
 
+/* Controles y estados que también se usan fuera del panel de ventas. */
+@media screen {
+  .cashier-loading:not(.cashier-light-mode) {background:#0f141b;color:#ff858d}
+  .cashier-loading:not(.cashier-light-mode) p {color:#fff}
+  .cashier-loading:not(.cashier-light-mode) .button {background:#232c38;color:#fff;border-color:#526175}
+
+  .cashier-page:not(.cashier-light-mode) .cashier-header {
+    background:linear-gradient(105deg,#691522,#341923 45%,#191f28);
+    box-shadow:0 1px 0 var(--cash-line);
+  }
+
+  .cashier-page:not(.cashier-light-mode) :is(.cashier-order-service-options button:not(.selected),.cashier-cash-heading .button,.cashier-cash-card input,.cashier-cash-card textarea,.cashier-cash-card select) {
+    background:var(--cash-control);
+    color:var(--cash-label);
+    border-color:var(--cash-outline);
+  }
+
+  .cashier-page:not(.cashier-light-mode) :is(.cashier-piece-open-button,.cashier-cash-icon) {
+    background:var(--cash-warm-bg);
+    border-color:var(--cash-warm-line);
+    color:var(--cash-detail);
+  }
+
+  .cashier-page:not(.cashier-light-mode) :is(.cashier-piece-remove-button,.cashier-alert.is-error) {
+    background:var(--cash-error-bg);
+    border-color:var(--cash-error-line);
+    color:var(--cash-negative);
+  }
+
+  .cashier-page:not(.cashier-light-mode) .cashier-alert.is-success {
+    background:var(--cash-success-bg);
+    border-color:var(--cash-success-line);
+    color:var(--cash-positive);
+  }
+
+  .cashier-page:not(.cashier-light-mode) .cashier-payment-mix-status {
+    background:#132c48;
+    border-color:#355a86;
+    color:#a9d3ff;
+  }
+
+  .cashier-page:not(.cashier-light-mode) :is(.cashier-payment-overlay,.cashier-chicken-overlay) {
+    background:#030712aa;
+  }
+
+  .cashier-page:not(.cashier-light-mode) :is(.cashier-print-dialog,.cashier-print-dialog>footer) {
+    background:var(--cash-panel);
+    color:var(--cash-ink);
+    border-color:var(--cash-line);
+  }
+
+  .cashier-page:not(.cashier-light-mode) .cashier-print-dialog header h2 {color:var(--cash-ink)}
+  .cashier-page:not(.cashier-light-mode) .cashier-print-dialog header small {color:var(--cash-detail)}
+  .cashier-page:not(.cashier-light-mode) .cashier-print-dialog :is(header button,.cashier-payment-cancel) {
+    color:var(--cash-label);
+    background:var(--cash-control);
+    border-color:var(--cash-line);
+  }
+
+  /* El papel de la vista previa y los tickets conservan tinta oscura sobre blanco. */
+  .cashier-page:not(.cashier-light-mode) .cashier-print-sheet {
+    color-scheme:light;
+    background:var(--cash-inset);
+    color:#111;
+  }
+
+  .cashier-page:not(.cashier-light-mode) input::placeholder {color:var(--cash-muted);opacity:1}
+  .cashier-page:not(.cashier-light-mode) :is(.cashier-search,.cashier-history-tools label):focus-within {border-color:var(--cash-accent)}
+  .cashier-page:not(.cashier-light-mode) button:focus-visible {outline:2px solid var(--cash-accent);outline-offset:2px}
+}
+
 /* La pantalla de ventas queda fija y el catálogo desplaza sus propias tarjetas. */
 .cashier-page.cashier-sales-page {
   display:flex;
@@ -388,8 +509,9 @@
 }
 
 .cashier-sales-page .cashier-order-history {
-  background:#fff;
-  color:#000 !important;
+  background:var(--cash-panel);
+  color:var(--cash-history);
+  -webkit-text-fill-color:currentColor;
   opacity:1 !important;
 }
 
@@ -398,16 +520,14 @@
 }
 
 .cashier-sales-page .cashier-order-history :is(.cashier-order-ticket,.cashier-order-description) strong {
-  color:#000 !important;
-  -webkit-text-fill-color:#000 !important;
+  color:var(--cash-history);
   font-size:clamp(12px,1.1vw,14px);
   font-weight:900;
   line-height:1.35;
 }
 
 .cashier-sales-page .cashier-order-history :is(.cashier-order-ticket,.cashier-order-description) small {
-  color:#000 !important;
-  -webkit-text-fill-color:#000 !important;
+  color:var(--cash-history);
   font-size:clamp(11px,.95vw,13px);
   font-weight:750;
   line-height:1.45;
@@ -418,27 +538,14 @@
   overflow-wrap:anywhere;
 }
 
-.cashier-sales-page .cashier-order-history article > .cashier-order-amount {
-  color:#000 !important;
-  -webkit-text-fill-color:#000 !important;
+.cashier-sales-page:not(.is-opening) .cashier-order-history article > .cashier-order-amount {
+  color:var(--cash-history);
   font-size:16px;
   font-weight:900;
 }
 
-.cashier-sales-page:not(.cashier-light-mode) .cashier-order-history :is(.cashier-order-ticket,.cashier-order-description) strong,
-.cashier-sales-page:not(.cashier-light-mode) .cashier-order-history article > .cashier-order-amount {
-  color:#000 !important;
-  -webkit-text-fill-color:#000 !important;
-}
-
-.cashier-sales-page:not(.cashier-light-mode) .cashier-order-history :is(.cashier-order-ticket,.cashier-order-description) small {
-  color:#000 !important;
-  -webkit-text-fill-color:#000 !important;
-}
-
 .cashier-sales-page .cashier-order-history article.cancelled .cashier-order-description strong {
-  color:#b42318 !important;
-  -webkit-text-fill-color:#b42318 !important;
+  color:var(--cash-negative);
 }
 
 .cashier-sales-page:not(.is-opening) .cashier-sales-side {
