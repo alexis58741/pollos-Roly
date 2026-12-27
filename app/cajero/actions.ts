@@ -13,7 +13,7 @@ export type CashierOrder = { id: string; ticket: string; customer: string; servi
 export type CashierSnapshot = {
   profileName: string; branchId: string; branchName: string; businessName: string;
   products: CashierProduct[]; shift: { id: string; opening: number; openedAt: string; notes: string } | null;
-  todayTotal: number; todayTickets: number; expectedCash: number; recentOrders: CashierOrder[];
+  expectedCash: number; recentOrders: CashierOrder[];
   pieceStock: { Broaster: { Ala: number; Pechuga: number; Contra: number; Pierna: number }; Brasa: { Ala: number; Pechuga: number; Contra: number; Pierna: number } };
 };
 export type CashierNotice = { id: string; title: string; body: string; priority: string; date: string; createdAt: string };
@@ -112,7 +112,6 @@ export async function loadCashierData(): Promise<{ data?: CashierSnapshot; error
       profileName: [profile.nombre, profile.apellido].filter(Boolean).join(' ').trim() || user.email || 'Cajero',
       branchId: String(branchResult.data.id), branchName: String(branchResult.data.nombre), businessName: String(settingResult.data?.nombre || 'Pollos Roly'),
       products, shift: shiftResult.data ? { id: String(shiftResult.data.id), opening: Number(shiftResult.data.fondo_inicial), openedAt: String(shiftResult.data.apertura), notes: String(shiftResult.data.observaciones || '') } : null,
-      todayTotal: orders.filter(o => o.estado !== 'Cancelado').reduce((sum, o) => sum + Number(o.total), 0), todayTickets: orders.filter(o => o.estado !== 'Cancelado' && o.tipo_servicio !== 'Consumo interno').length,
       expectedCash: Number(shiftResult.data?.fondo_inicial || 0) + cashSales + movementBalance,
       recentOrders, pieceStock: { Broaster: { Ala: Number(pieceRow?.broaster_alas || 0), Pechuga: Number(pieceRow?.broaster_pechugas || 0), Contra: Number(pieceRow?.broaster_contras || 0), Pierna: Number(pieceRow?.broaster_piernas || 0) }, Brasa: { Ala: Number(pieceRow?.espiedo_alas || 0), Pechuga: Number(pieceRow?.espiedo_pechugas || 0), Contra: Number(pieceRow?.espiedo_contras || 0), Pierna: Number(pieceRow?.espiedo_piernas || 0) } },
     } };

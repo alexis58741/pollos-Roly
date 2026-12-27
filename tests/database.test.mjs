@@ -202,5 +202,67 @@ try {
   const completedOrder = await scalar(`select public.registrar_pedido('${beverageShift}','Prueba completado','[{"producto_id":"${beverage}","cantidad":1}]','[{"metodo":"Efectivo","monto":5}]')`);
   assert.equal(await scalar(`select estado from public.pedidos where id='${completedOrder}'`), 'Entregado');
   console.log('OK · pedidos nuevos quedan completados automáticamente');
+  // PGlite no trae Vault. Solo simulamos su interfaz, permisos y datos de prueba.
+  await db.exec(`
+    create schema vault;
+    create table vault.secrets (id uuid primary key default gen_random_uuid(), name text unique, secret text);
+    create view vault.decrypted_secrets as select id, name, secret as decrypted_secret from vault.secrets;
+    create function vault.create_secret(text,text) returns uuid language sql as $$
+      insert into vault.secrets(secret,name) values($1,$2) returning id $$;
+    create function vault.update_secret(uuid,text) returns void language sql as $$
+      update vault.secrets set secret=$2 where id=$1 $$;
+    alter table public.pedidos add column tipo_servicio text;
+    alter table public.pedidos drop constraint pedidos_total_check;
+    update public.perfiles set activo=true, rol='Cajero', sucursal_id='${branch}' where id='${other}';
+  `);
+  const summaryMigration = (await readFile(new URL('../database/51_resumen_turno_protegido.sql', import.meta.url), 'utf8'))
+    .replace('create extension if not exists supabase_vault with schema vault;', '');
+  await db.exec(summaryMigration);
+  await db.exec(summaryMigration);
+  const myShift = await scalar(`insert into public.turnos_caja(sucursal_id,cajero_id,fondo_inicial) values('${branch}','${other}',0) returning id`);
+  const asUser = id => db.exec(`set role authenticated; set request.jwt.claim.sub='${id}'`);
+  const configure = (action, value = null) => db.query('select public.configurar_clave_resumen($1,$2) as result', [action, value]).then(r => r.rows[0].result);
+  const summary = (key, shift = myShift) => db.query('select public.consultar_resumen_turno($1,$2) as result', [shift, key]).then(r => r.rows[0].result);
+  await asUser(other);
+  assert.match((await summary('prueba')).error, /Administración/);
+  for (const action of ['estado', 'ver', 'guardar', 'eliminar']) await assert.rejects(configure(action, 'prueba'), /administrador activo/);
+  await asUser(admin);
+  assert.deepEqual(await configure('guardar', 'prueba'), { configured: true });
+  assert.deepEqual(await configure('estado'), { configured: true });
+  assert.equal((await configure('ver')).password, 'prueba');
+  await asUser(other);
+  await assert.rejects(summary('prueba', beverageShift), /turno propio/);
+  await assert.rejects(db.query('select * from vault.decrypted_secrets'), /permission denied/);
+  assert.deepEqual(await summary('prueba'), { completed: 0, cancelled: 0, total: 0, soldProducts: [] });
+  for (let i = 0; i < 5; i++) assert.match((await summary('incorrecta')).error, /incorrecta/);
+  assert.match((await summary('prueba')).error, /minuto/);
+  await asUser(admin);
+  await configure('guardar', 'cambio');
+  assert.equal((await configure('ver')).password, 'cambio');
+  await db.exec(`reset role;
+    update public.stock_bebidas set cantidad_freezer=40 where producto_id='${beverage}' and sucursal_id='${branch}';
+    with ventas as (
+      insert into public.pedidos(sucursal_id,turno_id,cliente,estado,total,creado_por,tipo_servicio)
+      select '${branch}','${myShift}', 'Producto ' || i, 'Entregado',
+        case when i=15 then 0 else 10 end, '${other}', case when i=15 then 'Consumo interno' else 'Mesa' end
+      from generate_series(1,15) i returning id,cliente
+    )
+    insert into public.detalle_pedido(pedido_id,producto_id,nombre_producto,cantidad,precio_unitario)
+    select id,'${beverage}',cliente,2,5 from ventas;
+    update public.pedidos set estado='Cancelado' where turno_id='${myShift}' and cliente='Producto 14';`);
+  await asUser(other);
+  assert.match((await summary('prueba')).error, /incorrecta/);
+  const report = await summary('cambio');
+  assert.deepEqual([report.completed, report.cancelled, report.total], [14, 1, 130]);
+  assert.equal(report.soldProducts.length, 13);
+  assert.ok(report.soldProducts.every(p => p.quantity === 2 && p.subtotal === 10 && !['Producto 14','Producto 15'].includes(p.name)));
+  await asUser(admin);
+  assert.deepEqual(await configure('eliminar'), { configured: false });
+  await asUser(other);
+  assert.match((await summary('cambio')).error, /Administración/);
+  await db.exec('reset role; set role anon;');
+  await assert.rejects(configure('ver'), /permission denied/);
+  await assert.rejects(summary('cambio'), /permission denied/);
+  console.log('OK · resumen del turno, permisos, gestión de contraseña, límite de intentos y todos los platos');
   console.log('Todas las pruebas SQL pasaron (PostgreSQL embebido con auth simulado).');
 } finally { await db.close(); }
