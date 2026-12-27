@@ -52,7 +52,7 @@ export default function CashierApp() {
   const [individualPieceCounts, setIndividualPieceCounts] = useState<Record<ChickenPiece, string>>({ Ala: '0', Pechuga: '0', Contra: '0', Pierna: '0' });
   const [removePreparation, setRemovePreparation] = useState<ChickenPreparation>('Broaster');
   const [removePieceCounts, setRemovePieceCounts] = useState<Record<ChickenPiece, string>>({ Ala: '0', Pechuga: '0', Contra: '0', Pierna: '0' });
-  const [method, setMethod] = useState('Mixto');
+  const [method, setMethod] = useState('Efectivo');
   const [opening, setOpening] = useState('');
   const [counted, setCounted] = useState('');
   const [historyFilter, setHistoryFilter] = useState('Todos');
@@ -360,12 +360,11 @@ export default function CashierApp() {
       confirmPayment();
       return;
     }
-    const mode = (editingOrder?.payment === 'Mixto' ? 'Mixto' : method) as PaymentMethod;
-    setMethod(mode);
+    setMethod('Efectivo');
     setMixedPayment({ Efectivo: '', QR: '' });
     setCashGiven('');
     setDigitalReceived('');
-    setActivePaymentField(mode === 'Mixto' ? 'Efectivo' : mode === 'Efectivo' ? 'cashGiven' : 'digitalReceived');
+    setActivePaymentField('cashGiven');
     setPaymentOpen(true);
   }
 
