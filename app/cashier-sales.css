@@ -290,9 +290,9 @@
 @media(max-width:650px){.cashier-payment-layout{grid-template-columns:1fr;gap:12px}.cashier-payment-left{gap:9px}.cashier-payment-redesign{width:100%;max-height:94dvh;padding:15px 14px calc(15px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}.cashier-payment-redesign .cashier-payment-methods{grid-template-columns:repeat(3,minmax(0,1fr))}.cashier-payment-redesign .cashier-payment-methods button{justify-content:center;min-height:43px;padding:5px;font-size:9px}.cashier-payment-method-order{display:grid;grid-template-columns:1fr 1fr}.cashier-payment-method-order>span{grid-column:1/-1}.cashier-payment-redesign .cashier-number-pad{grid-auto-rows:minmax(38px,1fr)}}
 
 /* Cobro a pantalla completa: el tamaño no cambia entre Efectivo, QR y Mixto. */
-.cashier-page:not(.is-opening) .cashier-payment-overlay:has(.cashier-payment-redesign){padding:0;place-items:stretch}
+.cashier-page:not(.is-opening) .cashier-payment-overlay:has(.cashier-payment-redesign){padding:16px;place-items:center}
 .cashier-page:not(.is-opening) .cashier-payment-redesign,
-.cashier-page:not(.is-opening) .cashier-payment-redesign.is-single-payment{width:100vw;max-width:none;height:100dvh;max-height:none;min-height:0;overflow:hidden;border-radius:0;padding:22px 32px;gap:12px}
+.cashier-page:not(.is-opening) .cashier-payment-redesign.is-single-payment{width:min(calc(100vw - 32px),1240px);max-width:none;height:min(calc(100dvh - 32px),820px);max-height:none;min-height:0;overflow:hidden;border-radius:18px;padding:22px 28px;gap:12px}
 .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-layout{flex:1;min-height:0;grid-template-columns:minmax(250px,320px) minmax(0,1fr);gap:20px}
 .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-left,
 .cashier-page:not(.is-opening) .cashier-payment-redesign .cashier-payment-right{min-height:0;gap:9px}
