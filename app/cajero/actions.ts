@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { requireCashier } from '../../lib/supabase/server';
+import { orderTicket } from '../../lib/supabase/mapping';
 import { localDate } from '../../lib/data';
 import { customizationLabel } from '../../lib/chicken-customization';
 import type { ChickenCustomization, ChickenPiece, ChickenPreparation } from '../../lib/chicken-customization';
@@ -81,7 +82,7 @@ export async function loadCashierData(): Promise<{ data?: CashierSnapshot; error
     let orderQuery = db.from('pedidos').select('*').eq('sucursal_id', profile.sucursal_id).order('created_at', { ascending: false });
     if (shiftResult.data) orderQuery = orderQuery.eq('turno_id', shiftResult.data.id);
     else orderQuery = orderQuery.gte('created_at', dayStart);
-    const orderRows: { id: string; numero: number; cliente: string; tipo_servicio?: string | null; total: number; estado: string; created_at: string; turno_id: string }[] = [];
+    const orderRows: { id: string; numero: number; numero_ticket?: number | null; cliente: string; tipo_servicio?: string | null; total: number; estado: string; created_at: string; turno_id: string }[] = [];
     for (let offset = 0; ; offset += 500) {
       const { data: page, error: ordersError } = await orderQuery.range(offset, offset + 499);
       if (ordersError) throw new Error(message(ordersError, 'No se pudieron consultar las ventas del turno.'));
@@ -106,7 +107,7 @@ export async function loadCashierData(): Promise<{ data?: CashierSnapshot; error
       const orderPayments = payments.get(String(o.id)) || [];
       const uniqueMethods = [...new Set(orderPayments.map(p => p.method))];
       const lines = details.get(String(o.id)) || [];
-      return { id: String(o.id), ticket: `R-${String(o.numero).padStart(4, '0')}`, customer: String(o.cliente), service: isOrderService(o.tipo_servicio) ? o.tipo_servicio : null, total: Number(o.total), payment: uniqueMethods.length > 1 ? 'Mixto' : uniqueMethods[0] || '—', payments: orderPayments, status: String(o.estado), date: String(o.created_at), items: lines.map(line => `${line.quantity} × ${line.name}${line.customizations.length ? ` (${line.customizations.map(customizationLabel).join('; ')})` : ''}`).join(' · '), lines };
+      return { id: String(o.id), ticket: orderTicket(o), customer: String(o.cliente), service: isOrderService(o.tipo_servicio) ? o.tipo_servicio : null, total: Number(o.total), payment: uniqueMethods.length > 1 ? 'Mixto' : uniqueMethods[0] || '—', payments: orderPayments, status: String(o.estado), date: String(o.created_at), items: lines.map(line => `${line.quantity} × ${line.name}${line.customizations.length ? ` (${line.customizations.map(customizationLabel).join('; ')})` : ''}`).join(' · '), lines };
     });
     return { data: {
       profileName: [profile.nombre, profile.apellido].filter(Boolean).join(' ').trim() || user.email || 'Cajero',

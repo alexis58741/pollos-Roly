@@ -2,6 +2,24 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { initialData, hydrateData } from '../lib/data.ts';
 import { cancelPurchase, cashSummary, registerPurchase } from '../lib/business.ts';
+import { customizationLabel, ticketCustomizationLabel } from '../lib/chicken-customization.ts';
+
+test('cada unidad del ticket muestra las presas y solo las guarniciones que faltan', () => {
+  const cuts = [{ piece: 'Pierna', preparation: 'Brasa' }, { piece: 'Ala', preparation: 'Broaster' }];
+  const complete = { cuts, accompaniments: ['Papa', 'Arroz', 'Fideo'] };
+  const partial = { cuts, accompaniments: ['Papa', 'Arroz'] };
+  assert.deepEqual([complete, partial].map(ticketCustomizationLabel), [
+    'Pierna Brasa + Ala Broaster',
+    'Pierna Brasa + Ala Broaster · Sin fideo',
+  ]);
+  assert.equal(customizationLabel(partial), 'Pierna Brasa + Ala Broaster · Papa, Arroz');
+});
+
+test('la reimpresión de pedidos anteriores conserva sus presas y aclara las exclusiones', () => {
+  const choice = { pieces: ['Contra', 'Contra'], preparation: 'Espiedo' };
+  assert.equal(ticketCustomizationLabel({ ...choice, accompaniments: ['Fideo'] }), 'Contra Brasa + Contra Brasa · Sin arroz ni papa');
+  assert.equal(ticketCustomizationLabel({ ...choice, accompaniments: [] }), 'Contra Brasa + Contra Brasa · Sin guarniciones');
+});
 
 test('actualiza datos anteriores sin borrar productos ni inventario', () => {
   const old = { products: [{ id: 'real', name: 'Mi producto' }], stock: [], employees: [], branches: [], orders: [], settings: { name: 'Roly' } };

@@ -2,8 +2,9 @@ export type ChickenPiece = 'Pechuga' | 'Ala' | 'Pierna' | 'Contra';
 export type ChickenPreparation = 'Broaster' | 'Brasa';
 type LegacyPreparation = ChickenPreparation | 'Espiedo' | 'A la plancha';
 export type ChickenCut = { piece: ChickenPiece; preparation: ChickenPreparation };
+export const chickenAccompaniments = ['Arroz', 'Fideo', 'Papa'] as const;
 export type ChickenCustomization = {
-  accompaniments: ('Arroz' | 'Fideo' | 'Papa')[];
+  accompaniments: (typeof chickenAccompaniments)[number][];
 } & (
   | { cuts: ChickenCut[] }
   | { piece?: ChickenPiece; pieces?: ChickenPiece[]; preparation: LegacyPreparation }
@@ -39,10 +40,24 @@ export function chickenPieceLimits(name: string, options: readonly ChickenPiece[
   return { min: count, max: count, perPiece: count };
 }
 
-export function customizationLabel(choice: ChickenCustomization) {
+function cutsLabel(choice: ChickenCustomization) {
   const cuts = 'cuts' in choice
     ? choice.cuts
     : (choice.pieces ?? (choice.piece ? [choice.piece] : [])).map(piece => ({ piece, preparation: choice.preparation }));
   const details = cuts.map(({ piece, preparation }) => `${piece} ${preparation === 'Espiedo' ? 'Brasa' : preparation}`);
-  return `${details.join(' + ')} · ${choice.accompaniments.join(', ') || 'Sin acompañamientos'}`;
+  return details.join(' + ');
+}
+
+export function customizationLabel(choice: ChickenCustomization) {
+  return `${cutsLabel(choice)} · ${choice.accompaniments.join(', ') || 'Sin acompañamientos'}`;
+}
+
+export function ticketCustomizationLabel(choice: ChickenCustomization) {
+  const cuts = cutsLabel(choice);
+  const missing = chickenAccompaniments.filter(side => !choice.accompaniments.includes(side));
+  if (!missing.length) return cuts;
+  const note = missing.length === chickenAccompaniments.length
+    ? 'Sin guarniciones'
+    : `Sin ${missing.join(' ni ').toLowerCase()}`;
+  return cuts ? `${cuts} · ${note}` : note;
 }

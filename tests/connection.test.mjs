@@ -61,6 +61,21 @@ test('pagos mixtos suman cada importe y el arqueo usa el turno real', () => {
   assert.equal(cashSummary(data, { id: 'turno', branch: 'b1', opening: 100, openedAt: '2026-10-27T00:00:00Z', closedAt: null, counted: null }).expected, 125);
   assert.equal(cashSummary(data, { id: 'otro-turno', branch: 'b1', opening: 10, openedAt: '2026-10-27T00:00:00Z', closedAt: null, counted: null }).expected, 10);
 });
+test('los tickets por turno pueden repetirse sin perder la identidad ni renumerar ventas anteriores', () => {
+  const t = tables();
+  t.perfiles = [{ id: 'admin' }];
+  t.configuracion = [{ id: 1 }];
+  t.pedidos = [
+    { id: 'anterior', numero: 256, numero_ticket: null },
+    { id: 'primero', numero: 257, numero_ticket: 1 },
+    { id: 'ultimo', numero: 355, numero_ticket: 99 },
+    { id: 'siguiente', numero: 356, numero_ticket: 1 },
+  ];
+  const orders = mapDatabase(t, 'admin').orders;
+  assert.deepEqual(orders.map(o => [o.id, o.ticket]), [
+    ['anterior', 'R-0256'], ['primero', 'R-0001'], ['ultimo', 'R-0099'], ['siguiente', 'R-0001'],
+  ]);
+});
 test('cierres usan la fotografía guardada en Supabase', () => {
   const data = initialData();
   const result = cashSummary(data, { id: 'cerrado', branch: 'b1', opening: 10, openedAt: '2026-10-27T00:00:00Z', closedAt: '2026-10-27T23:59:59Z', expected: 75, counted: 74 });

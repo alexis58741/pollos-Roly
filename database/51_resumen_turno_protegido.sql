@@ -38,7 +38,8 @@ begin
     else
       raise exception 'Acción no válida.';
   end case;
-  delete from roly_private.intentos_resumen;
+  -- Reiniciar solo los intentos fallidos al cambiar o eliminar la clave.
+  delete from roly_private.intentos_resumen where fallos > 0;
   return jsonb_build_object('configured', p_accion = 'guardar');
 end $$;
 

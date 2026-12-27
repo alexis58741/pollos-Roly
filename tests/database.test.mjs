@@ -217,6 +217,11 @@ try {
   `);
   const summaryMigration = (await readFile(new URL('../database/51_resumen_turno_protegido.sql', import.meta.url), 'utf8'))
     .replace('create extension if not exists supabase_vault with schema vault;', '');
+  const passwordRepair = await readFile(new URL('../database/52_reparar_guardado_clave_resumen.sql', import.meta.url), 'utf8');
+  // PGlite no incluye safeupdate. Detectar también el DELETE sin filtro que bloquea el guardado.
+  for (const sql of [summaryMigration, passwordRepair]) {
+    assert.doesNotMatch(sql, /delete\s+from\s+roly_private\.intentos_resumen\s*;/i);
+  }
   await db.exec(summaryMigration);
   await db.exec(summaryMigration);
   const myShift = await scalar(`insert into public.turnos_caja(sucursal_id,cajero_id,fondo_inicial) values('${branch}','${other}',0) returning id`);
@@ -230,7 +235,17 @@ try {
   assert.deepEqual(await configure('guardar', 'prueba'), { configured: true });
   assert.deepEqual(await configure('estado'), { configured: true });
   assert.equal((await configure('ver')).password, 'prueba');
+  await db.exec('reset role;');
+  await db.exec(passwordRepair);
+  await db.exec(passwordRepair);
+  await asUser(admin);
+  assert.equal((await configure('ver')).password, 'prueba');
+  await configure('eliminar');
+  assert.deepEqual(await configure('guardar', 'prueba'), { configured: true });
+  await assert.rejects(configure('guardar', 'corta'), /entre 6 y 128/);
   await asUser(other);
+  await assert.rejects(configure('guardar', 'cambio'), /administrador activo/);
+  await assert.rejects(configure('ver'), /administrador activo/);
   await assert.rejects(summary('prueba', beverageShift), /turno propio/);
   await assert.rejects(db.query('select * from vault.decrypted_secrets'), /permission denied/);
   assert.deepEqual(await summary('prueba'), { completed: 0, cancelled: 0, total: 0, soldProducts: [] });
@@ -239,6 +254,8 @@ try {
   await asUser(admin);
   await configure('guardar', 'cambio');
   assert.equal((await configure('ver')).password, 'cambio');
+  await asUser(other);
+  assert.equal((await summary('cambio')).completed, 0);
   await db.exec(`reset role;
     update public.stock_bebidas set cantidad_freezer=40 where producto_id='${beverage}' and sucursal_id='${branch}';
     with ventas as (
@@ -264,5 +281,41 @@ try {
   await assert.rejects(configure('ver'), /permission denied/);
   await assert.rejects(summary('cambio'), /permission denied/);
   console.log('OK · resumen del turno, permisos, gestión de contraseña, límite de intentos y todos los platos');
+  await db.exec('reset role;');
+  const ticketMigration = await readFile(new URL('../database/53_tickets_por_turno.sql', import.meta.url), 'utf8');
+  await db.exec(ticketMigration);
+  assert.equal(await scalar('select count(*) from public.pedidos where numero_ticket is not null'), 0);
+  const openShift = () => scalar(`select public.abrir_turno('${branch}',0)`);
+  const closeShift = id => db.exec(`select public.cerrar_turno('${id}',0)`);
+  const sale = id => scalar(`select public.registrar_pedido('${id}','Prueba','[{"producto_id":"${beverage}","cantidad":1}]','[{"metodo":"Efectivo","monto":5}]')`);
+  const ticket = id => scalar(`select numero_ticket from public.pedidos where id='${id}'`);
+  await asUser(admin);
+  await closeShift(beverageShift);
+  const shiftA = await openShift();
+  const firstA = await sale(shiftA);
+  assert.equal(await ticket(firstA), 1);
+  await asUser(other);
+  await closeShift(myShift);
+  const shiftB = await openShift();
+  assert.equal(await ticket(await sale(shiftB)), 1);
+  await db.exec('reset role;');
+  await db.exec(ticketMigration);
+  await db.exec(`update public.pedidos set cliente='Editado' where id='${firstA}';
+    update public.pedidos set estado='Cancelado' where id='${firstA}';`);
+  assert.equal(await ticket(firstA), 1);
+  const insertSales = count => db.exec(`insert into public.pedidos(sucursal_id,turno_id,total,creado_por)
+    select '${branch}','${shiftA}',10,'${admin}' from generate_series(1,${count})`);
+  await db.exec('begin;');
+  await insertSales(1);
+  await db.exec('rollback;');
+  await insertSales(199);
+  const series = await db.query(`select numero_ticket from public.pedidos where turno_id='${shiftA}' order by numero`);
+  assert.deepEqual(series.rows.map(r => r.numero_ticket), Array.from({ length: 200 }, (_, i) => i % 99 + 1));
+  await asUser(other);
+  assert.equal(await ticket(await sale(shiftB)), 2);
+  await closeShift(shiftB);
+  const shiftC = await openShift();
+  assert.equal(await ticket(await sale(shiftC)), 1);
+  console.log('OK · tickets del 1 al 99, ventas simultáneas en dos cajas, anulación, reversión y reapertura');
   console.log('Todas las pruebas SQL pasaron (PostgreSQL embebido con auth simulado).');
 } finally { await db.close(); }

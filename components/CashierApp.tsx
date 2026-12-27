@@ -8,7 +8,7 @@ import BeverageAlerts from './BeverageAlerts';
 import CashierShiftSummary from './CashierShiftSummary';
 import InstallAppButton from './InstallAppButton';
 import { addIndividualPiecesToStock, addWholeChickensToStock, cancelCashierOrder, CashierNotice, CashierOrder, CashierProduct, CashierSnapshot, closeCashierShift, loadCashierData, loadCashierNotices, openCashierShift, registerCashierSale, removeIndividualPiecesFromStock, updateCashierOrder } from '../app/cajero/actions';
-import { chickenPieceLimits, chickenPiecesFor, chickenPreparations, customizationLabel as choiceSummary } from '../lib/chicken-customization';
+import { chickenAccompaniments, chickenPieceLimits, chickenPiecesFor, chickenPreparations, customizationLabel as choiceSummary, ticketCustomizationLabel } from '../lib/chicken-customization';
 import type { ChickenCustomization, ChickenCut, ChickenPiece, ChickenPreparation } from '../lib/chicken-customization';
 import { productPhotoUrl } from '../lib/products';
 import { orderServices } from '../lib/order-service';
@@ -41,7 +41,8 @@ export default function CashierApp() {
   const [customizingProductId, setCustomizingProductId] = useState<string | null>(null);
   const [editingCustomizationIndex, setEditingCustomizationIndex] = useState<number | null>(null);
   const [selectedCuts, setSelectedCuts] = useState<ChickenCut[]>([]);
-  const [selectedAccompaniments, setSelectedAccompaniments] = useState<ChickenCustomization['accompaniments']>(['Arroz', 'Fideo', 'Papa']);
+  const [selectedAccompaniments, setSelectedAccompaniments] = useState<ChickenCustomization['accompaniments']>([...chickenAccompaniments]);
+  const hasAllAccompaniments = selectedAccompaniments.length === chickenAccompaniments.length;
   const [customer, setCustomer] = useState('');
   const [orderService, setOrderService] = useState<OrderService>('Mesa');
   const [chickenStockOpen, setChickenStockOpen] = useState(false);
@@ -159,7 +160,7 @@ export default function CashierApp() {
       setSelectedAccompaniments(existingChoice.accompaniments);
     } else {
       setSelectedCuts([]);
-      setSelectedAccompaniments(['Arroz', 'Fideo', 'Papa']);
+      setSelectedAccompaniments([...chickenAccompaniments]);
     }
   }
 
@@ -269,8 +270,8 @@ export default function CashierApp() {
     const date = new Date(order.date).toLocaleString('es-BO', { timeZone: 'America/La_Paz' });
     const service = escape(order.service || 'Mostrador').toUpperCase();
     const unitAmount = (line: CashierOrder['lines'][number]) => line.quantity ? line.subtotal / line.quantity : 0;
-    const kitchenItems = order.lines.map(line => `<article class="kitchen-item"><div class="kitchen-product"><b>${line.quantity}x ${escape(line.name)}</b></div><strong class="kitchen-service">${service}</strong>${line.customizations.map(choice => `<div class="kitchen-note">${escape(choiceSummary(choice))}</div>`).join('')}</article>`).join('');
-    const customerRows = order.lines.map(line => `<tr><td>${line.quantity}</td><td>${escape(line.name)}${line.customizations.map(choice => `<small>${escape(choiceSummary(choice))}</small>`).join('')}</td><td>${unitAmount(line).toFixed(2)}</td><td>${line.subtotal.toFixed(2)}</td></tr>`).join('');
+    const kitchenItems = order.lines.map(line => `<article class="kitchen-item"><div class="kitchen-product"><b>${line.quantity}x ${escape(line.name)}</b></div><strong class="kitchen-service">${service}</strong>${line.customizations.map(choice => `<div class="kitchen-note">${escape(ticketCustomizationLabel(choice))}</div>`).join('')}</article>`).join('');
+    const customerRows = order.lines.map(line => `<tr><td>${line.quantity}</td><td>${escape(line.name)}${line.customizations.map(choice => `<small>${escape(ticketCustomizationLabel(choice))}</small>`).join('')}</td><td>${unitAmount(line).toFixed(2)}</td><td>${line.subtotal.toFixed(2)}</td></tr>`).join('');
     const style = `@page{size:80mm auto;margin:0}*{box-sizing:border-box}.cashier-print-sheet{width:72mm;margin:0 auto;font:700 11px Arial,sans-serif;color:#111;background:#fff}.cashier-print-page{width:72mm;margin:0 auto;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}.cashier-print-page:last-child{break-after:auto;page-break-after:auto}.receipt-border{border:1px dashed #222;padding:3mm 2.5mm}.receipt-number{text-align:center;font-size:24px;font-weight:900;line-height:1.1}.receipt-date{text-align:center;font-size:9px;margin-top:2mm}.receipt-rule{border-top:1px dashed #222;margin:2.5mm 0}.receipt-title{text-align:center;font-size:14px;font-weight:900}.receipt-business{text-align:center;font-size:13px;font-weight:900}.receipt-meta{text-align:center;font-size:9px;line-height:1.5}.receipt-columns{display:grid;grid-template-columns:11mm 1fr;gap:2mm;font-size:9px;font-weight:900}.kitchen-item{padding:2mm 0;border-bottom:1px dashed #222}.kitchen-product{font-size:13px}.kitchen-service{text-align:center;display:block;font-size:12px;margin-top:1.5mm}.kitchen-note{text-align:center;font-size:10px;font-style:italic;font-weight:700;margin-top:1mm}.receipt-footer{text-align:center;font-size:9px;margin-top:2mm}.customer-heading{text-align:center;font-size:20px;font-weight:900}.customer-business{text-align:center;font-size:14px;font-weight:900;letter-spacing:.3px}.customer-contact{text-align:center;font-size:9px;line-height:1.4}.customer-info{font-size:9px;line-height:1.6;margin:2mm 0}.customer-info div{display:flex;justify-content:space-between;gap:3mm}.customer-table{width:100%;border-collapse:collapse;font-size:9px}.customer-table th{text-align:left;border-top:1px dashed #222;border-bottom:1px dashed #222;padding:1.5mm 0;font-size:8px}.customer-table td{padding:1.5mm 0;vertical-align:top;border-bottom:1px dashed #aaa}.customer-table th:nth-child(1),.customer-table td:nth-child(1){width:8mm}.customer-table th:nth-child(3),.customer-table td:nth-child(3),.customer-table th:nth-child(4),.customer-table td:nth-child(4){text-align:right;white-space:nowrap}.customer-table small{display:block;font-size:8px;font-weight:600}.customer-service{text-align:center;font-size:11px;font-weight:900;padding:2mm 0}.customer-total{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed #222;border-bottom:1px dashed #222;padding:2mm 0;margin-top:2mm;font-size:15px;font-weight:900}.customer-thanks{text-align:center;font-size:9px;margin-top:2mm}`;
     const kitchenTicket = `<section class="receipt-border"><div class="receipt-number">#${orderNumber}</div><div class="receipt-date">${date}</div><div class="receipt-rule"></div><div class="receipt-columns"><span>CANT</span><span>PRODUCTO</span></div>${kitchenItems}<div class="receipt-rule"></div><div class="receipt-footer">${escape(data.businessName)}</div></section>`;
     const customerTicket = `<section class="receipt-border"><div class="customer-heading">Ticket #${orderNumber}</div><div class="customer-business">${escape(data.businessName).toUpperCase()}</div><div class="receipt-rule"></div><div class="customer-contact">${escape(data.branchName)}</div><div class="customer-info"><div><span>Fecha</span><b>${date}</b></div><div><span>Cajero</span><b>${escape(data.profileName)}</b></div><div><span>Sucursal</span><b>${escape(data.branchName)}</b></div><div><span>Cliente</span><b>${escape(order.customer || 'Mostrador')}</b></div></div><table class="customer-table"><thead><tr><th>CT</th><th>PRODUCTO</th><th>P/U</th><th>TOTAL</th></tr></thead><tbody>${customerRows}<tr><td colspan="4" class="customer-service">${service}</td></tr></tbody></table><div class="customer-total"><span>TOTAL</span><strong>${money(order.total)}</strong></div><div class="customer-thanks">¡Gracias por su compra!</div></section>`;
@@ -636,11 +637,11 @@ export default function CashierApp() {
             <div className="cashier-choice-heading">
               <span aria-hidden="true">🍚</span>
               <div><strong>Acompañamientos</strong><small>¿Con qué viene servido?</small></div>
-              <button type="button" className="cashier-complete-choice" aria-pressed={selectedAccompaniments.length === 3}
-                onClick={() => setSelectedAccompaniments(selectedAccompaniments.length === 3 ? [] : ['Arroz', 'Fideo', 'Papa'])}>Completo</button>
+              <button type="button" className="cashier-complete-choice" aria-pressed={hasAllAccompaniments}
+                onClick={() => setSelectedAccompaniments(hasAllAccompaniments ? [] : [...chickenAccompaniments])}>Completo</button>
             </div>
             <div className="cashier-cut-options">
-              {(['Arroz', 'Fideo', 'Papa'] as const).map(side => (
+              {chickenAccompaniments.map(side => (
                 <button type="button" key={side} className={selectedAccompaniments.includes(side) ? 'selected' : ''}
                   aria-pressed={selectedAccompaniments.includes(side)}
                   onClick={() => setSelectedAccompaniments(current => current.includes(side) ? current.filter(item => item !== side) : [...current, side])}>
