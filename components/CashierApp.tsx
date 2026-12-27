@@ -160,6 +160,7 @@ export default function CashierApp() {
   function changeCutQuantity(cut: ChickenCut, amount: -1 | 1) {
     setSelectedCuts(current => {
       if (amount > 0) {
+        if (current.length >= maxCuts) return current;
         const pieceCount = current.filter(item => item.piece === cut.piece).length;
         return pieceCount < perPiece ? [...current, cut] : current;
       }
@@ -169,7 +170,9 @@ export default function CashierApp() {
   }
 
   function chooseAllCuts(preparation: ChickenCut['preparation']) {
-    setSelectedCuts(availableCuts.flatMap(piece => Array.from({ length: perPiece }, () => ({ piece, preparation }))));
+    const piecesPerType = Math.floor(maxCuts / availableCuts.length);
+    const extraPieces = maxCuts % availableCuts.length;
+    setSelectedCuts(availableCuts.flatMap((piece, index) => Array.from({ length: Math.min(perPiece, piecesPerType + (index < extraPieces ? 1 : 0)) }, () => ({ piece, preparation }))));
   }
 
   function add(productId: string) {
@@ -551,7 +554,7 @@ export default function CashierApp() {
               <Drumstick size={18}/>
               <div>
                 <strong>Elige las presas</strong>
-                <small>{perPiece === 2 ? 'Elige dos de cada tipo para completar las ocho presas.' : maxCuts > 2 ? 'Puedes seleccionar hasta cuatro presas.' : minCuts === 2 ? 'Selecciona dos presas para el cuarto.' : 'Selecciona una presa.'}</small>
+                <small>{perPiece > 1 ? `Selecciona ${maxCuts} presas; puedes repetir la misma.` : minCuts === 2 ? 'Selecciona dos presas para el cuarto.' : 'Selecciona una presa.'}</small>
               </div>
               <b aria-live="polite">{selectedCuts.length}/{maxCuts}</b>
             </div>
@@ -574,13 +577,13 @@ export default function CashierApp() {
                 const selected = selectedCuts.find(cut => cut.piece === piece);
                 const pressed = selected?.preparation === preparation;
                 const Icon = preparation === 'Brasa' ? Flame : Drumstick;
-                if (perPiece === 2) {
+                if (perPiece > 1) {
                   const chosenForPiece = selectedCuts.filter(cut => cut.piece === piece);
                   const count = chosenForPiece.filter(cut => cut.preparation === preparation).length;
                   const cut = { piece, preparation };
                   return (
                     <div className={`cashier-cut-stepper ${count > 0 ? 'selected' : ''}`} key={piece + preparation}>
-                      <button type="button" className="cashier-cut-name" disabled={chosenForPiece.length >= perPiece}
+                      <button type="button" className="cashier-cut-name" disabled={chosenForPiece.length >= perPiece || selectedCuts.length >= maxCuts}
                         onClick={() => changeCutQuantity(cut, 1)} aria-label={`Agregar ${piece} ${preparation}`}>
                         <Icon size={16}/><span>{piece} {preparation}</span><Plus className="cashier-cut-increment" size={13}/>
                       </button>
