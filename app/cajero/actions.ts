@@ -12,7 +12,7 @@ import type { OrderService } from '../../lib/order-service';
 export type CashierProduct = { id: string; name: string; category: string; price: number; salePrice: number | null; onSale: boolean; photoPath: string; sortOrder: number; tracksStock: boolean; stock: number | null; requiresChoices: boolean; pieceType: 'leg_thigh' | 'breast_wing' | 'all' };
 export type CashierOrder = { id: string; ticket: string; customer: string; service: OrderService | null; total: number; payment: string; payments: { method: string; amount: number }[]; status: string; date: string; items: string; lines: { productId: string; name: string; quantity: number; subtotal: number; customizations: ChickenCustomization[] }[] };
 export type CashierSnapshot = {
-  profileName: string; branchId: string; branchName: string; businessName: string;
+  profileId: string; profileName: string; branchId: string; branchName: string; businessName: string;
   products: CashierProduct[]; shift: { id: string; opening: number; openedAt: string; notes: string } | null;
   expectedCash: number; recentOrders: CashierOrder[];
   pieceStock: { Broaster: { Ala: number; Pechuga: number; Contra: number; Pierna: number }; Brasa: { Ala: number; Pechuga: number; Contra: number; Pierna: number } };
@@ -110,7 +110,7 @@ export async function loadCashierData(): Promise<{ data?: CashierSnapshot; error
       return { id: String(o.id), ticket: orderTicket(o), customer: String(o.cliente), service: isOrderService(o.tipo_servicio) ? o.tipo_servicio : null, total: Number(o.total), payment: uniqueMethods.length > 1 ? 'Mixto' : uniqueMethods[0] || '—', payments: orderPayments, status: String(o.estado), date: String(o.created_at), items: lines.map(line => `${line.quantity} × ${line.name}${line.customizations.length ? ` (${line.customizations.map(customizationLabel).join('; ')})` : ''}`).join(' · '), lines };
     });
     return { data: {
-      profileName: [profile.nombre, profile.apellido].filter(Boolean).join(' ').trim() || user.email || 'Cajero',
+      profileId: user.id, profileName: [profile.nombre, profile.apellido].filter(Boolean).join(' ').trim() || user.email || 'Cajero',
       branchId: String(branchResult.data.id), branchName: String(branchResult.data.nombre), businessName: String(settingResult.data?.nombre || 'Pollos Roly'),
       products, shift: shiftResult.data ? { id: String(shiftResult.data.id), opening: Number(shiftResult.data.fondo_inicial), openedAt: String(shiftResult.data.apertura), notes: String(shiftResult.data.observaciones || '') } : null,
       expectedCash: Number(shiftResult.data?.fondo_inicial || 0) + cashSales + movementBalance,

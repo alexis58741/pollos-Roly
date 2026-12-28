@@ -1,13 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { ArrowDownUp, Ban, Bell, ChefHat, Check, CircleDollarSign, Clock3, ConciergeBell, Drumstick, Flame, Grid2X2, History, LogOut, Minus, Package, Pencil, Plus, Popcorn, Printer, QrCode, RefreshCw, Search, ShoppingBag, Store, CupSoda, Wallet, X, Sun, Moon } from 'lucide-react';
+import { ArrowDownUp, Ban, ChefHat, Check, CircleDollarSign, Clock3, ConciergeBell, Drumstick, Flame, Grid2X2, History, LogOut, Minus, Package, Pencil, Plus, Popcorn, Printer, QrCode, RefreshCw, Search, ShoppingBag, Store, CupSoda, Wallet, X, Sun, Moon } from 'lucide-react';
 import ConfirmSignOutForm from './ConfirmSignOutForm';
-import BeverageAlerts from './BeverageAlerts';
+import NotificationCenter from './NotificationCenter';
 import CashierShiftSummary from './CashierShiftSummary';
 import InstallAppButton from './InstallAppButton';
-import { addIndividualPiecesToStock, addWholeChickensToStock, cancelCashierOrder, CashierNotice, CashierOrder, CashierProduct, CashierSnapshot, closeCashierShift, loadCashierData, loadCashierNotices, openCashierShift, registerCashierSale, removeIndividualPiecesFromStock, updateCashierOrder } from '../app/cajero/actions';
+import { addIndividualPiecesToStock, addWholeChickensToStock, cancelCashierOrder, CashierOrder, CashierProduct, CashierSnapshot, closeCashierShift, loadCashierData, openCashierShift, registerCashierSale, removeIndividualPiecesFromStock, updateCashierOrder } from '../app/cajero/actions';
 import { chickenAccompaniments, chickenPieceLimits, chickenPiecesFor, chickenPreparations, customizationLabel as choiceSummary, preparationLabel, ticketCustomizationLabel } from '../lib/chicken-customization';
 import type { ChickenCustomization, ChickenCut, ChickenPiece, ChickenPreparation } from '../lib/chicken-customization';
 import { productPhotoUrl } from '../lib/products';
@@ -67,13 +67,6 @@ export default function CashierApp() {
   const [digitalReceived, setDigitalReceived] = useState('');
   const [mixedPayment, setMixedPayment] = useState<MixedPayment>({ Efectivo: '', QR: '' });
   const [activePaymentField, setActivePaymentField] = useState<PaymentField>('cashGiven');
-  const [notices, setNotices] = useState<CashierNotice[]>([]);
-  const [noticeError, setNoticeError] = useState('');
-  const [noticePanelOpen, setNoticePanelOpen] = useState(false);
-  const [readingNotice, setReadingNotice] = useState<CashierNotice | null>(null);
-  const [activeNotice, setActiveNotice] = useState<CashierNotice | null>(null);
-  const noticesDialog = useRef<HTMLDialogElement>(null);
-  const seenNoticeIds = useRef<Set<string> | null>(null);
 
   const refresh = useCallback(async () => {
     const result = await loadCashierData();
@@ -87,42 +80,6 @@ export default function CashierApp() {
     const timer = window.setTimeout(() => setMessage(''), 1000);
     return () => window.clearTimeout(timer);
   }, [message]);
-  useEffect(() => {
-    let mounted = true;
-    const pollNotices = async () => {
-      const result = await loadCashierNotices();
-      if (!mounted) return;
-      if (!result.notices) { setNoticeError(result.error || 'No se pudieron cargar los avisos.'); return; }
-      setNoticeError('');
-      setNotices(result.notices);
-      if (seenNoticeIds.current === null) {
-        let saved: string[] = [];
-        try { saved = JSON.parse(localStorage.getItem('pollos-roly-seen-notices') || '[]') as string[]; } catch { /* El almacenamiento local puede estar desactivado. */ }
-        seenNoticeIds.current = new Set(saved);
-      }
-      const seen = seenNoticeIds.current;
-      const unseen = result.notices.filter(notice => !seen.has(notice.id));
-      if (unseen.length) {
-        setActiveNotice(unseen[0]);
-        for (const notice of unseen) seen.add(notice.id);
-        try { localStorage.setItem('pollos-roly-seen-notices', JSON.stringify([...seen].slice(-100))); } catch { /* La ventana temporal igual muestra el aviso. */ }
-      }
-    };
-    void pollNotices();
-    const timer = window.setInterval(() => { void pollNotices(); }, 3000);
-    return () => { mounted = false; window.clearInterval(timer); };
-  }, []);
-  useEffect(() => {
-    if (!activeNotice) return;
-    const timer = window.setTimeout(() => setActiveNotice(null), 5000);
-    return () => window.clearTimeout(timer);
-  }, [activeNotice]);
-  useEffect(() => {
-    const dialog = noticesDialog.current;
-    if (!dialog) return;
-    if (noticePanelOpen && !dialog.open) dialog.showModal();
-    if (!noticePanelOpen && dialog.open) dialog.close();
-  }, [noticePanelOpen, Boolean(data)]);
   useEffect(() => {
     if (data?.shift) setCounted(data.expectedCash.toFixed(2));
     else setCounted('');
@@ -435,53 +392,6 @@ export default function CashierApp() {
   if (!data) return <main className={`cashier-loading ${lightMode ? 'cashier-light-mode' : ''}`}><ChefHat size={38} /><p>{error || 'Cargando caja…'}</p>{error && <button className="button" onClick={() => void refresh()}>Volver a intentar</button>}</main>;
 
   const shift = data.shift;
-  const noticeOverlay = activeNotice && <div className="cashier-notice-overlay" role="presentation" onClick={() => setActiveNotice(null)}><section className={`cashier-notice-popover priority-${activeNotice.priority.toLowerCase()}`} role="dialog" aria-modal="true" aria-labelledby="cashier-notice-title" onClick={event => event.stopPropagation()}><button className="cashier-notice-close" aria-label="Cerrar aviso" onClick={() => setActiveNotice(null)}><X size={18}/></button><span className="cashier-notice-kicker"><Bell size={15}/> AVISO DEL ADMINISTRADOR · {activeNotice.priority}</span><h2 id="cashier-notice-title">{activeNotice.title}</h2><p>{activeNotice.body}</p><small>Este aviso se cerrará automáticamente en 5 segundos.</small><div className="cashier-notice-progress" /></section></div>;
-  function closeNotices() {
-    setNoticePanelOpen(false);
-    setReadingNotice(null);
-  }
-
-  const noticeDialog = (
-    <dialog
-      ref={noticesDialog}
-      id="cashier-notices"
-      className="cashier-notice-dialog"
-      aria-labelledby="cashier-notices-title"
-      onClose={closeNotices}
-    >
-      <section className="cashier-notice-list">
-        <header>
-          <h2 id="cashier-notices-title">{readingNotice ? 'Detalle del aviso' : 'Avisos'}</h2>
-          <button type="button" aria-label="Cerrar avisos" onClick={closeNotices}><X size={18}/></button>
-        </header>
-        {readingNotice ? (
-          <article className="cashier-notice-detail">
-            <button type="button" onClick={() => setReadingNotice(null)}>Volver a los avisos</button>
-            <h3>{readingNotice.title}</h3>
-            <time>{readingNotice.date}</time>
-            <p>{readingNotice.body}</p>
-          </article>
-        ) : noticeError ? (
-          <p className="cashier-notice-empty">{noticeError}</p>
-        ) : notices.length ? (
-          notices.map(notice => (
-            <button type="button" key={notice.id} className="cashier-notice-list-item" onClick={() => {
-              setReadingNotice(notice);
-              noticesDialog.current?.querySelector('.cashier-notice-list')?.scrollTo(0, 0);
-            }}>
-              <span className={`badge priority-${notice.priority.toLowerCase()}`}>{notice.priority}</span>
-              <strong>{notice.title}</strong>
-              <small>{notice.body}</small>
-              <time>{notice.date}</time>
-            </button>
-          ))
-        ) : (
-          <p className="cashier-notice-empty">No hay avisos publicados para esta sucursal.</p>
-        )}
-      </section>
-    </dialog>
-  );
-
   const header = (
     <header className="cashier-header">
       <a className="cashier-brand" href="/cajero">
@@ -508,21 +418,16 @@ export default function CashierApp() {
         <span className="cashier-user-name">{data.profileName}<small>Cajero</small></span>
         <span className="cashier-header-branch"><Store size={14}/>{data.branchName}</span>
         <div className="cashier-session-tools">
-          <button type="button" className="cashier-bell-button" aria-label="Ver avisos" aria-haspopup="dialog" aria-controls="cashier-notices"
-            aria-expanded={noticePanelOpen} onClick={() => setNoticePanelOpen(true)}>
-            <Bell className="cashier-bell" size={19}/>{notices.length > 0 && <span>{notices.length}</span>}
-          </button>
+          <NotificationCenter key={data.profileId + data.branchId} account={`caja:${data.profileId}:${data.branchId}`}
+            branches={alertBranches} branch={data.branchId} light={lightMode} onTransferred={() => { void refresh(); }} />
           <ConfirmSignOutForm><button className="button" aria-label="Cerrar sesión"><LogOut size={18} />Cerrar sesión</button></ConfirmSignOutForm>
         </div>
       </div>
-      {noticeDialog}
     </header>
   );
 
   if (!shift) return <main className={`cashier-page is-opening ${lightMode ? 'cashier-light-mode' : ''}`}>
     {header}
-    <BeverageAlerts branches={alertBranches} onTransferred={() => { void refresh(); }} />
-    {noticeOverlay}
     <section className="cashier-open-stage">
       <div className="cashier-open-backdrop-art" aria-hidden="true"><Image src="/images/chicken-header.png" alt="" fill sizes="(max-width: 760px) 0px, 520px" priority /></div>
       <form className="cashier-open-card" onSubmit={event => { event.preventDefault(); void submit(() => openCashierShift({ opening: Number(opening), notes: '' }), 'Caja abierta. Ya puedes empezar a registrar ventas.').then(ok => { if (ok) { setPanel('venta'); setOpening(''); } }); }}>
@@ -542,8 +447,6 @@ export default function CashierApp() {
 
   return <main className={`cashier-page ${panel === 'venta' ? 'cashier-sales-page' : ''} ${lightMode ? 'cashier-light-mode' : ''}`}>
     {header}
-    <BeverageAlerts branches={alertBranches} onTransferred={() => { void refresh(); }} />
-    {noticeOverlay}
     {(error || message) && <div className={error ? 'cashier-alert is-error' : 'cashier-alert is-success'} role={error ? 'alert' : 'status'}>{error || message}<button onClick={() => { setError(''); setMessage(''); }} aria-label="Cerrar aviso"><X size={16} /></button></div>}
     {panel === 'venta' && <>
       <div className="cashier-sales-heading"><div className="cashier-sales-heading-art" aria-hidden="true" /><div className="cashier-sales-title"><p className="eyebrow">PUNTO DE VENTA <span>›</span> {data.branchName}</p><span className="cashier-sales-title-icon"><ShoppingBag size={24}/></span><div><h1>Ventas</h1><p>Registra pedidos y gestiona tus ventas.</p></div></div><div className="cashier-sales-heading-actions"><button className="button cashier-stock-open-button" onClick={() => setChickenStockOpen(true)}><Drumstick size={16}/>Agregar pollos</button><button className="button cashier-piece-open-button" onClick={() => setIndividualPiecesOpen(true)}><Plus size={16}/>Agregar presa</button><button className="button cashier-piece-remove-button" onClick={() => setRemovePiecesOpen(true)}><Minus size={16}/>Restar presas</button><button className="button cashier-refresh" onClick={() => void refresh()} disabled={busy}><RefreshCw size={15}/>Actualizar</button><button className="button primary cashier-close-shortcut" onClick={() => setPanel('caja')}><Wallet size={16}/>Cerrar caja</button></div></div>

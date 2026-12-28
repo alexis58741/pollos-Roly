@@ -13,12 +13,19 @@ async function access() {
   return { db, profile };
 }
 
-export async function loadBeverageAlerts(): Promise<{ alerts?: BeverageAlert[]; error?: string }> {
+export type InventoryAlert = { tipo: 'Insumo' | 'Snack'; referencia_id: string; sucursal_id: string; nombre: string; cantidad: number; minimo: number; unidad: string };
+
+export async function loadStockAlerts(): Promise<{ alerts?: BeverageAlert[]; inventory?: InventoryAlert[]; error?: string }> {
   try {
     const { db, profile } = await access();
     let query = db.from('stock_bebidas').select('id,sucursal_id,cantidad_freezer,cantidad_almacen,minimo,producto:productos(nombre)');
     if (profile.rol === 'Cajero') query = query.eq('sucursal_id', profile.sucursal_id);
-    const { data, error } = await query.overrideTypes<BeverageStockRow[], { merge: false }>();
+    const [{ data, error }, inventory] = await Promise.all([
+      query.overrideTypes<BeverageStockRow[], { merge: false }>(),
+      profile.rol === 'Administrador'
+        ? db.from('alertas_stock').select('tipo,referencia_id,sucursal_id,nombre,cantidad,minimo,unidad').in('tipo', ['Insumo', 'Snack']).overrideTypes<InventoryAlert[], { merge: false }>()
+        : null,
+    ]);
     if (error) throw new Error(error.message);
     const alerts = beverageAlerts(data);
     // Caja puede ver el stock de una bebida pausada, pero no su ficha de venta.
@@ -34,7 +41,7 @@ export async function loadBeverageAlerts(): Promise<{ alerts?: BeverageAlert[]; 
       const byId = new Map<string, string>(names.data.map((row: { id: string; nombre: string }) => [row.id, row.nombre]));
       for (const row of unnamed) row.name = byId.get(row.id);
     }
-    return { alerts };
+    return { alerts, inventory: inventory?.data ?? undefined, error: inventory?.error ? 'No se pudo actualizar el inventario de insumos y snacks.' : undefined };
   } catch (error) { return { error: error instanceof Error ? error.message : 'No se pudo consultar el stock de bebidas.' }; }
 }
 

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { initialData } from '../lib/data.ts';
 import { beverageAlerts } from '../lib/beverage-alerts.ts';
+import { beverageNotice, markRead, reconcileNotices } from '../lib/notifications.ts';
 import { inventoryAlerts, matchesPeriod, matchingBranches } from '../lib/admin-selectors.ts';
 
 test('fechas de ventas usan el día boliviano a ambos lados de medianoche UTC', () => {
@@ -40,6 +41,44 @@ test('las alertas usan la presentación exacta y distinguen freezer vacío de st
     ['6', undefined, 'Agotada', 0, 0],
   ]);
 });
+test('la vista previa no marca leído y abrir un aviso solo descuenta ese aviso, incluso al recargar', () => {
+  const items = [
+    { id: 'aviso-1', version: 'v1', title: 'Comunicado' },
+    { id: 'stock-1', version: 'Sin stock', title: 'Papa' },
+  ];
+  const arrival = reconcileNotices({}, items, 100);
+  assert.deepEqual(arrival.fresh, items);
+  const polled = reconcileNotices(arrival.receipts, items, 3100);
+  assert.deepEqual(polled.fresh, []);
+  assert.equal(Object.values(polled.receipts).filter(r => !r.read).length, 2);
+  const read = markRead(polled.receipts, items[0]);
+  const saved = JSON.stringify(read);
+  assert.equal(saved.includes('Comunicado'), false);
+  const reload = reconcileNotices(JSON.parse(saved), items, 4000);
+  assert.deepEqual(reload.fresh, []);
+  assert.equal(reload.receipts['aviso-1'].read, true);
+  assert.equal(reload.receipts['stock-1'].read, false);
+  assert.equal(markRead(reload.receipts, items[0]), reload.receipts);
+});
+
+test('avisa de nuevo al agotarse y después de reponer, sin repetir cada consulta', () => {
+  const drink = (freezer, warehouse) => beverageAlerts([{
+    id: '1', producto: { nombre: 'Soda 2 L' }, sucursal_id: 'b1',
+    cantidad_freezer: freezer, cantidad_almacen: warehouse, minimo: 2,
+  }]).map(row => beverageNotice(row, 'Central'));
+  const low = drink(2, 5);
+  const first = reconcileNotices({}, low, 1);
+  const read = markRead(first.receipts, low[0]);
+  assert.deepEqual(reconcileNotices(read, drink(2, 6), 2).fresh, []);
+  const empty = reconcileNotices(read, drink(0, 0), 3);
+  assert.equal(empty.fresh[0].title, 'Soda 2 L · Agotada');
+  assert.equal(empty.receipts['bebida-1'].read, false);
+  assert.equal(markRead(empty.receipts, low[0]), empty.receipts);
+  const restocked = reconcileNotices(empty.receipts, drink(5, 0), 4);
+  assert.deepEqual(restocked.receipts, {});
+  assert.deepEqual(reconcileNotices(restocked.receipts, low, 5).fresh, low);
+});
+
 test('las alertas respetan la sucursal seleccionada', () => {
   const data = initialData();
   data.branches.push({id:'b2',name:'Otra',active:true,address:'',phone:''});
