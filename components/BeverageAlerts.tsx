@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, CupSoda, RefreshCw } from 'lucide-react';
-import { BeverageAlert, loadBeverageAlerts, transferBeverageStock } from '../app/beverages/actions';
+import { loadBeverageAlerts, transferBeverageStock } from '../app/beverages/actions';
+import type { BeverageAlert } from '../lib/beverage-alerts';
 
-type Props = { products: { id: string; name: string }[]; branches: { id: string; name: string }[]; onTransferred?: () => void };
+type Props = { branches: { id: string; name: string }[]; onTransferred?: () => void };
 
-export default function BeverageAlerts({ products, branches, onTransferred }: Props) {
+export default function BeverageAlerts({ branches, onTransferred }: Props) {
   const [alerts, setAlerts] = useState<BeverageAlert[]>([]);
   const [error, setError] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
@@ -18,19 +19,22 @@ export default function BeverageAlerts({ products, branches, onTransferred }: Pr
   const refresh = useCallback(async () => {
     const result = await loadBeverageAlerts();
     if (!result.alerts) { setError(result.error || 'No se pudieron cargar las alertas.'); return; }
-    setError('');
+    setError(result.error || '');
     setAlerts(result.alerts);
-    const current = new Set(result.alerts.map(row => row.id));
+    const current = new Set<string>();
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-      for (const row of result.alerts) if (!seen.current.has(row.id)) {
-        const name = products.find(item => item.id === row.productId)?.name || 'Bebida';
+      for (const row of result.alerts) {
+        if (!row.name) continue;
+        const key = `${row.id}:${row.name}:${row.status}`;
+        current.add(key);
+        if (seen.current.has(key)) continue;
         const branch = branches.find(item => item.id === row.branchId)?.name || 'Sucursal';
-        try { new Notification(`Stock mínimo en freezer: ${name}`, { body: `${branch}: quedan ${row.freezer} unidades. Mínimo: ${row.minimum}. Almacén: ${row.warehouse}.`, tag: `bebida-${row.id}` }); }
+        try { new Notification(`${row.name} · ${row.status}`, { body: `${branch} · Freezer: ${row.freezer} · Mínimo: ${row.minimum} · Almacén: ${row.warehouse}`, tag: `bebida-${row.id}` }); }
         catch { /* La alerta sigue disponible dentro del sistema si el navegador no admite notificaciones del sistema. */ }
       }
     }
     seen.current = current;
-  }, [products, branches]);
+  }, [branches]);
 
   useEffect(() => { void refresh(); const timer = window.setInterval(() => { void refresh(); }, 15000); return () => window.clearInterval(timer); }, [refresh]);
   useEffect(() => { if (typeof Notification !== 'undefined') setPermission(Notification.permission); }, []);
@@ -57,6 +61,17 @@ export default function BeverageAlerts({ products, branches, onTransferred }: Pr
   return <section className="beverage-alerts" aria-label="Alertas de bebidas en freezer">
     <div className="beverage-alerts-header"><span><Bell size={17} />Bebidas que llegaron al mínimo en freezer <b>{alerts.length}</b></span><div>{permission !== 'granted' && <button type="button" onClick={enableNotifications}>Activar avisos en este dispositivo</button>}<button type="button" onClick={() => void refresh()} aria-label="Actualizar alertas de bebidas"><RefreshCw size={15} /></button></div></div>
     {error && <p className="beverage-alert-error" role="alert">{error}</p>}
-    {alerts.map(row => <div className="beverage-alert-row" key={row.id}><CupSoda size={19} /><div><strong>{products.find(item => item.id === row.productId)?.name || 'Bebida'}</strong><small>{branches.find(item => item.id === row.branchId)?.name || 'Sucursal'} · Freezer: {row.freezer} · Mínimo: {row.minimum} · Almacén: {row.warehouse}</small></div>{row.warehouse > 0 && <button type="button" className="beverage-replenish" onClick={() => { setSelected(selected === row.id ? null : row.id); setQuantity(''); }}>Pasar al freezer</button>}{selected === row.id && <form onSubmit={event => { event.preventDefault(); void transfer(row.id); }}><input type="number" min="1" max={row.warehouse} step="1" value={quantity} onChange={event => setQuantity(event.target.value)} aria-label="Unidades a trasladar desde almacén" placeholder="Cantidad" required /><button disabled={saving} type="submit">{saving ? 'Guardando…' : 'Confirmar'}</button></form>}</div>)}
+    {alerts.map(row => <div className="beverage-alert-row" key={row.id}>
+      <CupSoda size={19} />
+      <div>
+        <strong>{row.name || `Stock sin identificar #${row.id.slice(0, 8)}`} · {row.status}</strong>
+        <small>{branches.find(item => item.id === row.branchId)?.name || 'Sucursal'} · Freezer: {row.freezer} · Mínimo: {row.minimum} · Almacén: {row.warehouse}</small>
+      </div>
+      {row.warehouse > 0 && row.name && <button type="button" className="beverage-replenish" onClick={() => { setSelected(selected === row.id ? null : row.id); setQuantity(''); }}>Pasar al freezer</button>}
+      {row.name && row.warehouse > 0 && selected === row.id && <form onSubmit={event => { event.preventDefault(); void transfer(row.id); }}>
+        <input type="number" min="1" max={row.warehouse} step="1" value={quantity} onChange={event => setQuantity(event.target.value)} aria-label="Unidades a trasladar desde almacén" placeholder="Cantidad" required />
+        <button disabled={saving} type="submit">{saving ? 'Guardando…' : 'Confirmar'}</button>
+      </form>}
+    </div>)}
   </section>;
 }

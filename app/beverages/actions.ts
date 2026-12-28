@@ -1,8 +1,7 @@
 'use server';
 
 import { createClient } from '../../lib/supabase/server';
-
-export type BeverageAlert = { id: string; productId: string; branchId: string; freezer: number; warehouse: number; minimum: number };
+import { beverageAlerts, type BeverageAlert, type BeverageStockRow } from '../../lib/beverage-alerts';
 
 async function access() {
   const db = await createClient();
@@ -17,11 +16,25 @@ async function access() {
 export async function loadBeverageAlerts(): Promise<{ alerts?: BeverageAlert[]; error?: string }> {
   try {
     const { db, profile } = await access();
-    let query = db.from('stock_bebidas').select('id,producto_id,sucursal_id,cantidad_freezer,cantidad_almacen,minimo');
+    let query = db.from('stock_bebidas').select('id,sucursal_id,cantidad_freezer,cantidad_almacen,minimo,producto:productos(nombre)');
     if (profile.rol === 'Cajero') query = query.eq('sucursal_id', profile.sucursal_id);
-    const { data, error } = await query;
+    const { data, error } = await query.overrideTypes<BeverageStockRow[], { merge: false }>();
     if (error) throw new Error(error.message);
-    return { alerts: (data || []).map(row => ({ id: row.id, productId: row.producto_id, branchId: row.sucursal_id, freezer: Number(row.cantidad_freezer), warehouse: Number(row.cantidad_almacen), minimum: Number(row.minimo) })).filter(row => row.freezer <= row.minimum) };
+    const alerts = beverageAlerts(data);
+    // Caja puede ver el stock de una bebida pausada, pero no su ficha de venta.
+    const unnamed = alerts.filter(row => !row.name);
+    if (unnamed.length && profile.rol === 'Cajero') {
+      const names = await db.rpc('nombres_alertas_bebidas');
+      if (names.error) {
+        const missing = ['PGRST202', '42883'].includes(names.error.code);
+        return { alerts, error: missing
+          ? 'Para identificar bebidas fuera del catálogo, pedile al administrador que ejecute database/55_nombres_alertas_bebidas.sql en Supabase.'
+          : 'No se pudieron consultar los nombres de las bebidas fuera del catálogo.' };
+      }
+      const byId = new Map<string, string>(names.data.map((row: { id: string; nombre: string }) => [row.id, row.nombre]));
+      for (const row of unnamed) row.name = byId.get(row.id);
+    }
+    return { alerts };
   } catch (error) { return { error: error instanceof Error ? error.message : 'No se pudo consultar el stock de bebidas.' }; }
 }
 

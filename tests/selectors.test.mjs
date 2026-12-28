@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { initialData } from '../lib/data.ts';
+import { beverageAlerts } from '../lib/beverage-alerts.ts';
 import { inventoryAlerts, matchesPeriod, matchingBranches } from '../lib/admin-selectors.ts';
 
 test('fechas de ventas usan el día boliviano a ambos lados de medianoche UTC', () => {
@@ -20,6 +21,24 @@ test('las alertas excluyen sucursales inactivas y snacks pausados', () => {
   assert.equal(inventoryAlerts(data).length, 2);
   data.branches[0].active = false;
   assert.equal(inventoryAlerts(data).length, 0);
+});
+test('las alertas usan la presentación exacta y distinguen freezer vacío de stock agotado', () => {
+  const stock = (id, nombre, freezer, warehouse) => ({
+    id, sucursal_id: 'b1', cantidad_freezer: freezer, cantidad_almacen: warehouse,
+    minimo: 2, producto: nombre ? { nombre } : null,
+  });
+  const alerts = beverageAlerts([
+    stock('1', 'Coca-Cola 2 L', 0, 0), stock('2', 'Coca-Cola 600 ml', 0, 5),
+    stock('3', 'Agua 1 L', 2, 3), stock('4', 'Soda 500 ml', 1, 0),
+    stock('5', 'Soda 2 L', 3, 0), stock('6', null, 0, 0),
+  ]);
+  assert.deepEqual(alerts.map(a => [a.id, a.name, a.status, a.freezer, a.warehouse]), [
+    ['1', 'Coca-Cola 2 L', 'Agotada', 0, 0],
+    ['2', 'Coca-Cola 600 ml', 'Sin unidades en freezer', 0, 5],
+    ['3', 'Agua 1 L', 'En el mínimo', 2, 3],
+    ['4', 'Soda 500 ml', 'Por debajo del mínimo', 1, 0],
+    ['6', undefined, 'Agotada', 0, 0],
+  ]);
 });
 test('las alertas respetan la sucursal seleccionada', () => {
   const data = initialData();

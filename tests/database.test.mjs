@@ -337,5 +337,24 @@ try {
   await db.exec('reset role; set role anon;');
   await assert.rejects(saveBusiness(), /permission denied/);
   console.log('OK · solo un administrador puede guardar los cuatro campos de información del negocio');
+  const namesMigration = await readFile(new URL('../database/55_nombres_alertas_bebidas.sql', import.meta.url), 'utf8');
+  await db.exec('reset role;');
+  await db.exec(namesMigration);
+  await db.exec(namesMigration);
+  const secondBranch = await scalar("insert into public.sucursales(nombre) values('Norte') returning id");
+  await db.exec(`update public.productos set activo=false where id='${beverage}';
+    update public.stock_bebidas set cantidad_freezer=0,cantidad_almacen=0,minimo=2 where producto_id='${beverage}';
+    insert into public.stock_bebidas(producto_id,sucursal_id,minimo) values('${beverage}','${secondBranch}',2)`);
+  const stockId = await scalar(`select id from public.stock_bebidas where sucursal_id='${branch}' and producto_id='${beverage}'`);
+  const alertNames = () => db.query('select * from public.nombres_alertas_bebidas()');
+  await asUser(other);
+  assert.equal(await scalar(`select count(*) from public.productos where id='${beverage}'`), 0);
+  assert.deepEqual((await alertNames()).rows, [{ id: stockId, nombre: 'Soda prueba' }]);
+  await db.exec(`reset role; update public.stock_bebidas set cantidad_freezer=3 where id='${stockId}'`);
+  await asUser(other);
+  assert.deepEqual((await alertNames()).rows, []);
+  await db.exec('reset role; set role anon;');
+  await assert.rejects(alertNames(), /permission denied/);
+  console.log('OK · nombres de bebidas pausadas solo para alertas de la sucursal del cajero');
   console.log('Todas las pruebas SQL pasaron (PostgreSQL embebido con auth simulado).');
 } finally { await db.close(); }

@@ -129,7 +129,7 @@ export default function CashierApp() {
   }, [data?.shift?.id, data?.expectedCash]);
 
   const categories = useMemo(() => ['Todos', ...new Set(data?.products.map(p => p.category) || [])], [data?.products]);
-  const alertBranches = useMemo(() => data ? [{ id: data.branchId, name: data.branchName }] : [], [data?.branchId, data?.branchName]);
+  const alertBranches = useMemo(() => data ? [{ id: data.branchId, name: data.branchName }] : [], [data]);
   const products = useMemo(() => (data?.products || []).filter(p =>
     (category === 'Todos' || p.category === category) &&
     p.name.toLocaleLowerCase('es').includes(productQuery.trim().toLocaleLowerCase('es')),
@@ -521,7 +521,7 @@ export default function CashierApp() {
 
   if (!shift) return <main className={`cashier-page is-opening ${lightMode ? 'cashier-light-mode' : ''}`}>
     {header}
-    <BeverageAlerts products={data.products} branches={alertBranches} onTransferred={() => { void refresh(); }} />
+    <BeverageAlerts branches={alertBranches} onTransferred={() => { void refresh(); }} />
     {noticeOverlay}
     <section className="cashier-open-stage">
       <div className="cashier-open-backdrop-art" aria-hidden="true"><Image src="/images/chicken-header.png" alt="" fill sizes="(max-width: 760px) 0px, 520px" priority /></div>
@@ -542,7 +542,7 @@ export default function CashierApp() {
 
   return <main className={`cashier-page ${panel === 'venta' ? 'cashier-sales-page' : ''} ${lightMode ? 'cashier-light-mode' : ''}`}>
     {header}
-    <BeverageAlerts products={data.products} branches={alertBranches} onTransferred={() => { void refresh(); }} />
+    <BeverageAlerts branches={alertBranches} onTransferred={() => { void refresh(); }} />
     {noticeOverlay}
     {(error || message) && <div className={error ? 'cashier-alert is-error' : 'cashier-alert is-success'} role={error ? 'alert' : 'status'}>{error || message}<button onClick={() => { setError(''); setMessage(''); }} aria-label="Cerrar aviso"><X size={16} /></button></div>}
     {panel === 'venta' && <>
