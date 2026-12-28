@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { requireCashier } from '../../lib/supabase/server';
 import { orderTicket } from '../../lib/supabase/mapping';
 import { localDate } from '../../lib/data';
-import { customizationLabel } from '../../lib/chicken-customization';
+import { customizationLabel, preparationLabel } from '../../lib/chicken-customization';
 import type { ChickenCustomization, ChickenPiece, ChickenPreparation } from '../../lib/chicken-customization';
 import { isOrderService } from '../../lib/order-service';
 import type { OrderService } from '../../lib/order-service';
@@ -35,7 +35,7 @@ function message(error: { message?: string; code?: string; details?: string; hin
     return `PostgreSQL no encontró una columna solicitada: ${detail || fallback}`;
   }
   if (error?.code === 'PGRST205' || error?.code === '42P01') return 'Falta el inventario de bebidas. Ejecuta database/15_inventario_bebidas.sql en Supabase.';
-  return error?.message || fallback;
+  return error?.message?.replace(/\b(?:Brasa|Espiedo)\b/g, preparationLabel('Brasa')) || fallback;
 }
 
 export async function loadCashierData(): Promise<{ data?: CashierSnapshot; error?: string }> {

@@ -9,16 +9,16 @@ test('cada unidad del ticket muestra las presas y solo las guarniciones que falt
   const complete = { cuts, accompaniments: ['Papa', 'Arroz', 'Fideo'] };
   const partial = { cuts, accompaniments: ['Papa', 'Arroz'] };
   assert.deepEqual([complete, partial].map(ticketCustomizationLabel), [
-    'Pierna Brasa + Ala Broaster',
-    'Pierna Brasa + Ala Broaster · Sin fideo',
+    'Pierna Spiedo + Ala Broaster',
+    'Pierna Spiedo + Ala Broaster · Sin fideo',
   ]);
-  assert.equal(customizationLabel(partial), 'Pierna Brasa + Ala Broaster · Papa, Arroz');
+  assert.equal(customizationLabel(partial), 'Pierna Spiedo + Ala Broaster · Papa, Arroz');
 });
 
 test('la reimpresión de pedidos anteriores conserva sus presas y aclara las exclusiones', () => {
   const choice = { pieces: ['Contra', 'Contra'], preparation: 'Espiedo' };
-  assert.equal(ticketCustomizationLabel({ ...choice, accompaniments: ['Fideo'] }), 'Contra Brasa + Contra Brasa · Sin arroz ni papa');
-  assert.equal(ticketCustomizationLabel({ ...choice, accompaniments: [] }), 'Contra Brasa + Contra Brasa · Sin guarniciones');
+  assert.equal(ticketCustomizationLabel({ ...choice, accompaniments: ['Fideo'] }), 'Contra Spiedo + Contra Spiedo · Sin arroz ni papa');
+  assert.equal(ticketCustomizationLabel({ ...choice, accompaniments: [] }), 'Contra Spiedo + Contra Spiedo · Sin guarniciones');
 });
 
 test('actualiza datos anteriores sin borrar productos ni inventario', () => {

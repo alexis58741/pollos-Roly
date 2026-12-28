@@ -12,6 +12,11 @@ export type ChickenCustomization = {
 
 export const chickenPreparations = ['Broaster', 'Brasa'] as const;
 
+// Supabase usa Brasa para pedidos nuevos y Espiedo para pedidos anteriores.
+export function preparationLabel(preparation: LegacyPreparation) {
+  return preparation === 'Brasa' || preparation === 'Espiedo' ? 'Spiedo' : preparation;
+}
+
 type ChickenPieceType = 'leg_thigh' | 'breast_wing' | 'all';
 const quarterPrefix = /^\s*(?:1\s*\/\s*4|cuarto)\b/i;
 const wholeChicken = /^\s*(?:pollo\s+entero|entero\s+pollo)\b/i;
@@ -44,7 +49,7 @@ function cutsLabel(choice: ChickenCustomization) {
   const cuts = 'cuts' in choice
     ? choice.cuts
     : (choice.pieces ?? (choice.piece ? [choice.piece] : [])).map(piece => ({ piece, preparation: choice.preparation }));
-  const details = cuts.map(({ piece, preparation }) => `${piece} ${preparation === 'Espiedo' ? 'Brasa' : preparation}`);
+  const details = cuts.map(({ piece, preparation }) => `${piece} ${preparationLabel(preparation)}`);
   return details.join(' + ');
 }
 
