@@ -3,6 +3,53 @@ import assert from 'node:assert/strict';
 import { initialData, hydrateData } from '../lib/data.ts';
 import { cancelPurchase, cashSummary, registerPurchase } from '../lib/business.ts';
 import { customizationLabel, ticketCustomizationLabel } from '../lib/chicken-customization.ts';
+import { adjustCartLine, groupChoices } from '../lib/cashier-cart.ts';
+
+test('los controles repiten o quitan exactamente el plato elegido, aunque no sea el último', () => {
+  const plate = piece => ({ pieces: [piece], preparation: 'Broaster', accompaniments: ['Arroz', 'Fideo', 'Papa'] });
+  const leg = plate('Pierna'), thigh = plate('Contra');
+  const original = { productId: 'eco16', quantity: 2, customizations: [leg, thigh] };
+  const [a, b] = groupChoices(original.customizations);
+  const [moreLegs] = adjustCartLine(original, 1, a.key);
+  assert.deepEqual(moreLegs.customizations, [leg, leg, thigh]);
+  const [both] = adjustCartLine(moreLegs, 1, b.key);
+  assert.deepEqual(groupChoices(both.customizations).map(g => g.quantity), [2, 2]);
+  assert.equal(both.quantity * 16 + 17, 81);
+  const [less] = adjustCartLine(both, -1, a.key);
+  const [onlyThighs] = adjustCartLine(less, -1, a.key);
+  assert.deepEqual(onlyThighs.customizations, [thigh, thigh]);
+  assert.deepEqual(adjustCartLine(onlyThighs, -1, a.key), [onlyThighs]);
+  const [last] = adjustCartLine(onlyThighs, -1, b.key);
+  assert.deepEqual(adjustCartLine(last, -1, b.key), []);
+  assert.deepEqual(original.customizations, [leg, thigh]);
+});
+
+test('agrupa presas y guarniciones en distinto orden, conserva repeticiones y separa preparaciones', () => {
+  const leg = { piece: 'Pierna', preparation: 'Broaster' };
+  const wing = { piece: 'Ala', preparation: 'Brasa' };
+  const mixed = { cuts: [leg, wing], accompaniments: ['Papa', 'Arroz'] };
+  const plates = [
+    mixed, { ...mixed, cuts: [leg, leg] },
+    { cuts: [wing, leg], accompaniments: ['Arroz', 'Papa'] },
+    { ...mixed, accompaniments: ['Arroz'] },
+    { ...mixed, cuts: [leg, { ...wing, preparation: 'Broaster' }] },
+  ];
+  const groups = groupChoices(plates);
+  assert.deepEqual(groups.map(g => [g.index, g.quantity]), [[0, 2], [1, 1], [3, 1], [4, 1]]);
+  assert.deepEqual(mixed, { cuts: [leg, wing], accompaniments: ['Papa', 'Arroz'] });
+  for (const count of [4, 8]) {
+    const choice = { ...mixed, cuts: Array(count).fill(leg) };
+    const [group] = groupChoices([choice]);
+    const [updated] = adjustCartLine({ productId: 'pollo', quantity: 1, customizations: [choice] }, 1, group.key);
+    assert.deepEqual(updated.customizations.map(c => c.cuts.length), [count, count]);
+  }
+});
+
+test('productos sin presas mantienen su contador simple', () => {
+  const item = { productId: 'soda', quantity: 1 };
+  assert.deepEqual(adjustCartLine(item, 1), [{ ...item, quantity: 2 }]);
+  assert.deepEqual(adjustCartLine(item, -1), []);
+});
 
 test('cada unidad del ticket muestra las presas y solo las guarniciones que faltan', () => {
   const cuts = [{ piece: 'Pierna', preparation: 'Brasa' }, { piece: 'Ala', preparation: 'Broaster' }];

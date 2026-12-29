@@ -13,9 +13,18 @@ import type { ChickenCustomization, ChickenCut, ChickenPiece, ChickenPreparation
 import { productPhotoUrl } from '../lib/products';
 import { orderServices } from '../lib/order-service';
 import type { OrderService } from '../lib/order-service';
+import { adjustCartLine, groupChoices, type CartLine } from '../lib/cashier-cart';
 
 const money = (value: number) => `Bs ${value.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-type CartLine = { productId: string; quantity: number; customizations?: ChickenCustomization[] };
+function QuantityControl({ label, quantity, onChange }: {
+  label: string; quantity: number; onChange: (amount: -1 | 1) => void;
+}) {
+  return <div className="cashier-quantity">
+    <button type="button" onClick={() => onChange(-1)} aria-label={`Quitar uno de ${label}`}><Minus size={15}/></button>
+    <span>{quantity}</span>
+    <button type="button" onClick={() => onChange(1)} aria-label={`Agregar uno de ${label}`}><Plus size={15}/></button>
+  </div>;
+}
 type Panel = 'venta' | 'caja';
 type PaymentMethod = 'Efectivo' | 'QR' | 'Mixto';
 type MixedPayment = { Efectivo: string; QR: string };
@@ -190,23 +199,15 @@ export default function CashierApp() {
     setEditingCustomizationIndex(null);
   }
 
-  function changeQuantity(productId: string, amount: -1 | 1) {
+  function changeQuantity(productId: string, amount: -1 | 1, key?: string) {
     const product = data?.products.find(p => p.id === productId);
     const originalQuantity = editingOrder?.lines.find(line => line.productId === productId)?.quantity || 0;
     const available = (product?.stock || 0) + originalQuantity;
     setCart(lines => lines.flatMap(line => {
       if (line.productId !== productId) return [line];
-      const quantity = line.quantity + amount;
-      if (quantity <= 0) return [];
-      if (amount > 0 && product?.tracksStock && quantity > available) return [line];
-      if (product?.requiresChoices || line.customizations?.length) {
-        const customizations = line.customizations ?? [];
-        if (amount < 0) return [{ ...line, quantity, customizations: customizations.slice(0, -1) }];
-        const lastChoice = customizations[customizations.length - 1];
-        if (!lastChoice) return [line];
-        return [{ ...line, quantity, customizations: [...customizations, lastChoice] }];
-      }
-      return [{ ...line, quantity }];
+      if (amount > 0 && product?.tracksStock && line.quantity >= available) return [line];
+      if (amount > 0 && product?.requiresChoices && !line.customizations?.length) return [line];
+      return adjustCartLine(line, amount, key);
     }));
   }
 
@@ -457,7 +458,33 @@ export default function CashierApp() {
             <button className={salesTab === 'current' ? 'selected' : ''} onClick={() => setSalesTab('current')}><ShoppingBag size={19}/>Pedido actual{cart.length > 0 && <i>{cart.reduce((n, line) => n + line.quantity, 0)}</i>}</button>
             <button className={salesTab === 'history' ? 'selected' : ''} onClick={() => setSalesTab('history')}><History size={19}/>Historial del turno</button>
           </nav>
-          {salesTab === 'current' ? <section className="cashier-current-order"><div className="cashier-section-heading"><div><h2>{editingOrder ? `Editar ${editingOrder.ticket}` : 'Nuevo pedido'}</h2><p>{cart.reduce((n, line) => n + line.quantity, 0)} productos</p></div>{editingOrder && <button className="cashier-text-button" onClick={() => { setEditingOrderId(null); setCart([]); setCustomer(''); setOrderService('Mesa'); }} disabled={busy}>Cancelar edición</button>}</div><div className="cashier-cart-lines">{cartProducts.map(item => <article className="cashier-cart-line" key={item.id}><div className="cashier-line-info"><strong>{item.name}</strong><small>{money(isInternalOrder ? 0 : item.onSale && item.salePrice != null ? item.salePrice : item.price)} c/u</small>{item.customizations.map((choice,index)=><button type="button" className="cashier-line-customization" key={index} onClick={() => editCartCustomization(item.id,index)} title="Editar esta configuración" aria-label={`Editar configuración ${index + 1} de ${item.name}`}>{index+1}. {choiceSummary(choice)} <Pencil size={11}/></button>)}</div><div className="cashier-quantity"><button onClick={() => changeQuantity(item.id,-1)} aria-label={`Quitar uno de ${item.name}`}><Minus size={13}/></button><span>{item.quantity}</span><button onClick={() => changeQuantity(item.id,1)} aria-label={`Agregar uno de ${item.name}`}><Plus size={13}/></button></div><strong className="cashier-line-total">{money(isInternalOrder ? 0 : item.quantity * (item.onSale && item.salePrice != null ? item.salePrice : item.price))}</strong></article>)}{!cart.length && <div className="cashier-cart-empty"><ShoppingBag size={27}/><p>El pedido está vacío</p><small>Agrega platos desde el catálogo.</small></div>}</div><div className="cashier-checkout"><div className="cashier-order-service-options" role="group" aria-label="Tipo de pedido">{orderServices.map(service => (
+          {salesTab === 'current' ? <section className="cashier-current-order"><div className="cashier-section-heading"><div><h2>{editingOrder ? `Editar ${editingOrder.ticket}` : 'Nuevo pedido'}</h2><p>{cart.reduce((n, line) => n + line.quantity, 0)} productos</p></div>{editingOrder && <button className="cashier-text-button" onClick={() => { setEditingOrderId(null); setCart([]); setCustomer(''); setOrderService('Mesa'); }} disabled={busy}>Cancelar edición</button>}</div><div className="cashier-cart-lines">
+            {cartProducts.map(item => {
+              const price = isInternalOrder ? 0 : item.onSale && item.salePrice != null ? item.salePrice : item.price;
+              const groups = groupChoices(item.customizations);
+              return <article className="cashier-cart-line" key={item.id}>
+                <div className="cashier-line-info">
+                  <strong>{item.name}</strong>
+                  <small>{money(price)} c/u{groups.length > 0 && ` · ${item.quantity} ${item.quantity === 1 ? 'plato' : 'platos'}`}</small>
+                </div>
+                {!groups.length && <QuantityControl label={item.name} quantity={item.quantity}
+                  onChange={amount => changeQuantity(item.id, amount)} />}
+                <strong className="cashier-line-total">{money(item.quantity * price)}</strong>
+                {groups.map(({ key, index, quantity }) => {
+                  const summary = choiceSummary(item.customizations[index]);
+                  return <div className="cashier-choice-row" key={key}>
+                    <button type="button" className="cashier-line-customization"
+                      onClick={() => editCartCustomization(item.id, index)}
+                      title="Editar un plato" aria-label={`Editar un plato de ${item.name}, ${summary}`}>
+                      {summary} <Pencil size={13}/>
+                    </button>
+                    <QuantityControl label={`${item.name}, ${summary}`} quantity={quantity}
+                      onChange={amount => changeQuantity(item.id, amount, key)} />
+                  </div>;
+                })}
+              </article>;
+            })}
+            {!cart.length && <div className="cashier-cart-empty"><ShoppingBag size={27}/><p>El pedido está vacío</p><small>Agrega platos desde el catálogo.</small></div>}</div><div className="cashier-checkout"><div className="cashier-order-service-options" role="group" aria-label="Tipo de pedido">{orderServices.map(service => (
             <button type="button" key={service} className={service === orderService ? 'selected' : ''} aria-pressed={service === orderService}
               disabled={busy || serviceLocked(service)} onClick={() => setOrderService(service)}>{service}</button>
           ))}</div><div className="cashier-total"><span>Total</span><strong>{money(total)}</strong></div><button className="button primary cashier-submit" disabled={!shift || !cart.length || busy} onClick={openPaymentDialog}><CircleDollarSign size={17}/>{isInternalOrder ? (editingOrder ? 'Guardar consumo interno' : 'Registrar consumo interno') : editingOrder ? 'Continuar al pago' : 'Cobrar pedido'}</button></div></section> : <section className="cashier-shift-board"><CashierShiftSummary shiftId={shift.id} orders={data.recentOrders} money={money} /><div className="cashier-history-tools"><div className="cashier-history-filters">{['Todos','Completadas','Anuladas'].map(filter => <button key={filter} className={historyFilter===filter?'selected':''} onClick={() => setHistoryFilter(filter)}>{filter}</button>)}</div><label><Search size={15}/><input value={historyQuery} onChange={event => setHistoryQuery(event.target.value)} placeholder="Buscar por cliente o ticket…" aria-label="Buscar pedidos del turno"/></label></div><div className="cashier-order-history">{filteredHistory.map(order => <article key={order.id} className={order.status==='Cancelado'?'cancelled':''}><div className="cashier-order-ticket"><strong>#{order.ticket.replace(/^R-0*/, '')}</strong><small>{new Date(order.date).toLocaleTimeString('es-BO',{timeZone:'America/La_Paz',hour:'2-digit',minute:'2-digit'})}</small></div><div className="cashier-order-description"><strong>{order.status==='Cancelado'?'Anulada':order.status==='Entregado'?'Completado':order.status}</strong><small>{order.customer || 'Cliente de mostrador'} · {[order.service, order.service === 'Consumo interno' ? 'Sin cobro' : order.payment].filter(Boolean).join(' · ')}</small></div><b className="cashier-order-amount">{money(order.total)}</b><div className="cashier-order-actions">{order.status!=='Cancelado' && shift && <button title="Editar pedido" aria-label={`Editar ${order.ticket}`} disabled={busy} onClick={() => beginEdit(order)}><Pencil size={15}/></button>}<button title="Reimprimir ticket" aria-label={`Reimprimir ${order.ticket}`} onClick={() => printTicket(order)}><Printer size={15}/></button>{order.status!=='Cancelado' && shift && <button title="Anular pedido" aria-label={`Anular ${order.ticket}`} disabled={busy} onClick={() => { void submit(() => cancelCashierOrder(order.id),'Pedido anulado. Ya no cuenta en las ventas.',() => setHistoryFilter('Anuladas')); }}><Ban size={15}/></button>}</div></article>)}{!filteredHistory.length && <div className="cashier-empty">No hay pedidos que coincidan con este filtro.</div>}</div></section>}

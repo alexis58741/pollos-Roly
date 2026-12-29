@@ -45,20 +45,24 @@ export function chickenPieceLimits(name: string, options: readonly ChickenPiece[
   return { min: count, max: count, perPiece: count };
 }
 
-function cutsLabel(choice: ChickenCustomization) {
+function cutDescriptions(choice: ChickenCustomization) {
   const cuts = 'cuts' in choice
     ? choice.cuts
     : (choice.pieces ?? (choice.piece ? [choice.piece] : [])).map(piece => ({ piece, preparation: choice.preparation }));
-  const details = cuts.map(({ piece, preparation }) => `${piece} ${preparationLabel(preparation)}`);
-  return details.join(' + ');
+  return cuts.map(({ piece, preparation }) => `${piece} ${preparationLabel(preparation)}`);
+}
+
+export function customizationKey(choice: ChickenCustomization) {
+  // El orden de selección no cambia el plato. Los cortes repetidos sí cuentan.
+  return JSON.stringify([cutDescriptions(choice).sort(), [...choice.accompaniments].sort()]);
 }
 
 export function customizationLabel(choice: ChickenCustomization) {
-  return `${cutsLabel(choice)} · ${choice.accompaniments.join(', ') || 'Sin acompañamientos'}`;
+  return `${cutDescriptions(choice).join(' + ')} · ${choice.accompaniments.join(', ') || 'Sin acompañamientos'}`;
 }
 
 export function ticketCustomizationLabel(choice: ChickenCustomization) {
-  const cuts = cutsLabel(choice);
+  const cuts = cutDescriptions(choice).join(' + ');
   const missing = chickenAccompaniments.filter(side => !choice.accompaniments.includes(side));
   if (!missing.length) return cuts;
   const note = missing.length === chickenAccompaniments.length
