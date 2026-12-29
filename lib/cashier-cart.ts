@@ -1,4 +1,4 @@
-import { customizationKey, type ChickenCustomization } from './chicken-customization.ts';
+import { customizationKey, ticketCustomizationLabel, type ChickenCustomization } from './chicken-customization.ts';
 
 export type CartLine = { productId: string; quantity: number; customizations?: ChickenCustomization[] };
 
@@ -12,6 +12,10 @@ export function groupChoices(choices: ChickenCustomization[]) {
     else groups.set(key, { key, index, quantity: 1 });
   });
   return [...groups.values()];
+}
+
+export function ticketChoiceLabels(choices: ChickenCustomization[]) {
+  return groupChoices(choices).map(({ index, quantity }) => ticketCustomizationLabel(choices[index], quantity));
 }
 
 export function savePlate(lines: CartLine[], productId: string, choice: ChickenCustomization, editIndex: number | null = null): CartLine[] {

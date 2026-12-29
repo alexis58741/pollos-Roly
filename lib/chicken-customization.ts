@@ -45,11 +45,12 @@ export function chickenPieceLimits(name: string, options: readonly ChickenPiece[
   return { min: count, max: count, perPiece: count };
 }
 
-function cutDescriptions(choice: ChickenCustomization) {
+function cutDescriptions(choice: ChickenCustomization, plateCount = 1) {
   const cuts = 'cuts' in choice
     ? choice.cuts
     : (choice.pieces ?? (choice.piece ? [choice.piece] : [])).map(piece => ({ piece, preparation: choice.preparation }));
-  return cuts.map(({ piece, preparation }) => `${piece} ${preparationLabel(preparation)}`);
+  const plural = plateCount > 1 && cuts.length === 1;
+  return cuts.map(({ piece, preparation }) => `${piece}${plural ? 's' : ''} ${preparationLabel(preparation)}`);
 }
 
 export function customizationKey(choice: ChickenCustomization) {
@@ -61,8 +62,13 @@ export function customizationLabel(choice: ChickenCustomization) {
   return `${cutDescriptions(choice).join(' + ')} · ${choice.accompaniments.join(', ') || 'Sin acompañamientos'}`;
 }
 
-export function ticketCustomizationLabel(choice: ChickenCustomization) {
-  const cuts = cutDescriptions(choice).join(' + ');
+export function ticketCustomizationLabel(choice: ChickenCustomization, plateCount = 1) {
+  const descriptions = cutDescriptions(choice, plateCount);
+  const details = descriptions.join(' + ');
+  // En un cuarto, medio o entero la cantidad corresponde al plato completo.
+  const cuts = plateCount <= 1 ? details : descriptions.length > 1
+    ? `${plateCount} × (${details})`
+    : `${plateCount} ${details}`.trim();
   const missing = chickenAccompaniments.filter(side => !choice.accompaniments.includes(side));
   if (!missing.length) return cuts;
   const note = missing.length === chickenAccompaniments.length

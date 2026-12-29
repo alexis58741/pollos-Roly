@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { initialData, hydrateData } from '../lib/data.ts';
 import { cancelPurchase, cashSummary, registerPurchase } from '../lib/business.ts';
 import { customizationLabel, ticketCustomizationLabel } from '../lib/chicken-customization.ts';
-import { adjustCartLine, groupChoices, savePlate } from '../lib/cashier-cart.ts';
+import { adjustCartLine, groupChoices, savePlate, ticketChoiceLabels } from '../lib/cashier-cart.ts';
 
 test('el más no duplica la pierna y guardar agrega una contra sin cambiar el primer plato', () => {
   const leg = { pieces: ['Pierna'], preparation: 'Broaster', accompaniments: ['Papa'] };
@@ -67,11 +67,42 @@ test('productos sin presas mantienen su contador simple', () => {
   assert.deepEqual(adjustCartLine(item, -1), []);
 });
 
+test('el ticket cuenta los económicos iguales y separa preparación, presa y guarniciones', () => {
+  const full = { pieces: ['Contra'], preparation: 'Broaster', accompaniments: ['Arroz', 'Fideo', 'Papa'] };
+  const potato = { ...full, accompaniments: ['Papa'] };
+  const noodles = { ...full, accompaniments: ['Fideo'] };
+  const breast = { cuts: [{ piece: 'Pechuga', preparation: 'Brasa' }], accompaniments: full.accompaniments };
+  const choices = [
+    full, potato, noodles, { ...full, preparation: 'Brasa' }, breast,
+    { ...full, accompaniments: ['Papa', 'Arroz', 'Fideo'] }, noodles, potato, breast,
+  ];
+  const snapshot = structuredClone(choices);
+  assert.deepEqual(ticketChoiceLabels(choices), [
+    '2 Contras Broaster',
+    '2 Contras Broaster · Sin arroz ni fideo',
+    '2 Contras Broaster · Sin arroz ni papa',
+    'Contra Spiedo',
+    '2 Pechugas Spiedo',
+  ]);
+  assert.deepEqual(choices, snapshot);
+  assert.deepEqual(ticketChoiceLabels([]), []);
+});
+
+test('el ticket cuenta platos completos sin mezclar cuartos de distinta composición', () => {
+  const leg = { piece: 'Pierna', preparation: 'Broaster' };
+  const wing = { piece: 'Ala', preparation: 'Brasa' };
+  const quarter = { cuts: [leg, wing], accompaniments: [] };
+  assert.deepEqual(ticketChoiceLabels([quarter, { ...quarter, cuts: [leg, leg] }, { ...quarter, cuts: [wing, leg] }]), [
+    '2 × (Pierna Broaster + Ala Spiedo) · Sin guarniciones',
+    'Pierna Broaster + Pierna Broaster · Sin guarniciones',
+  ]);
+});
+
 test('cada unidad del ticket muestra las presas y solo las guarniciones que faltan', () => {
   const cuts = [{ piece: 'Pierna', preparation: 'Brasa' }, { piece: 'Ala', preparation: 'Broaster' }];
   const complete = { cuts, accompaniments: ['Papa', 'Arroz', 'Fideo'] };
   const partial = { cuts, accompaniments: ['Papa', 'Arroz'] };
-  assert.deepEqual([complete, partial].map(ticketCustomizationLabel), [
+  assert.deepEqual([complete, partial].map(choice => ticketCustomizationLabel(choice)), [
     'Pierna Spiedo + Ala Broaster',
     'Pierna Spiedo + Ala Broaster · Sin fideo',
   ]);
