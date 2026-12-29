@@ -3,16 +3,33 @@ import assert from 'node:assert/strict';
 import { initialData, hydrateData } from '../lib/data.ts';
 import { cancelPurchase, cashSummary, registerPurchase } from '../lib/business.ts';
 import { customizationLabel, ticketCustomizationLabel } from '../lib/chicken-customization.ts';
-import { adjustCartLine, groupChoices } from '../lib/cashier-cart.ts';
+import { adjustCartLine, groupChoices, savePlate } from '../lib/cashier-cart.ts';
 
-test('los controles repiten o quitan exactamente el plato elegido, aunque no sea el último', () => {
+test('el más no duplica la pierna y guardar agrega una contra sin cambiar el primer plato', () => {
+  const leg = { pieces: ['Pierna'], preparation: 'Broaster', accompaniments: ['Papa'] };
+  const thigh = { pieces: ['Contra'], preparation: 'Brasa', accompaniments: ['Arroz', 'Fideo'] };
+  const [original] = savePlate([], 'eco16', leg);
+  const [group] = groupChoices(original.customizations);
+  assert.deepEqual(adjustCartLine(original, 1, group.key), [original]);
+  const soda = { productId: 'soda', quantity: 1 };
+  const added = savePlate([original, soda], 'eco16', thigh);
+  assert.deepEqual(added, [{ productId: 'eco16', quantity: 2, customizations: [leg, thigh] }, soda]);
+  assert.equal(groupChoices(added[0].customizations).length, 2);
+  assert.deepEqual(original.customizations, [leg]);
+  const edited = savePlate(added, 'eco16', thigh, 0);
+  assert.equal(edited[0].quantity, 2);
+  assert.deepEqual(edited[0].customizations, [thigh, thigh]);
+  assert.deepEqual(added[0].customizations, [leg, thigh]);
+});
+
+test('guardar platos iguales los agrupa y el menos quita solo la combinación elegida', () => {
   const plate = piece => ({ pieces: [piece], preparation: 'Broaster', accompaniments: ['Arroz', 'Fideo', 'Papa'] });
   const leg = plate('Pierna'), thigh = plate('Contra');
   const original = { productId: 'eco16', quantity: 2, customizations: [leg, thigh] };
   const [a, b] = groupChoices(original.customizations);
-  const [moreLegs] = adjustCartLine(original, 1, a.key);
-  assert.deepEqual(moreLegs.customizations, [leg, leg, thigh]);
-  const [both] = adjustCartLine(moreLegs, 1, b.key);
+  const [moreLegs] = savePlate([original], original.productId, leg);
+  assert.deepEqual(moreLegs.customizations, [leg, thigh, leg]);
+  const [both] = savePlate([moreLegs], original.productId, thigh);
   assert.deepEqual(groupChoices(both.customizations).map(g => g.quantity), [2, 2]);
   assert.equal(both.quantity * 16 + 17, 81);
   const [less] = adjustCartLine(both, -1, a.key);
@@ -39,8 +56,7 @@ test('agrupa presas y guarniciones en distinto orden, conserva repeticiones y se
   assert.deepEqual(mixed, { cuts: [leg, wing], accompaniments: ['Papa', 'Arroz'] });
   for (const count of [4, 8]) {
     const choice = { ...mixed, cuts: Array(count).fill(leg) };
-    const [group] = groupChoices([choice]);
-    const [updated] = adjustCartLine({ productId: 'pollo', quantity: 1, customizations: [choice] }, 1, group.key);
+    const [updated] = savePlate([{ productId: 'pollo', quantity: 1, customizations: [choice] }], 'pollo', choice);
     assert.deepEqual(updated.customizations.map(c => c.cuts.length), [count, count]);
   }
 });

@@ -13,16 +13,17 @@ import type { ChickenCustomization, ChickenCut, ChickenPiece, ChickenPreparation
 import { productPhotoUrl } from '../lib/products';
 import { orderServices } from '../lib/order-service';
 import type { OrderService } from '../lib/order-service';
-import { adjustCartLine, groupChoices, type CartLine } from '../lib/cashier-cart';
+import { adjustCartLine, groupChoices, savePlate, type CartLine } from '../lib/cashier-cart';
 
 const money = (value: number) => `Bs ${value.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-function QuantityControl({ label, quantity, onChange }: {
-  label: string; quantity: number; onChange: (amount: -1 | 1) => void;
+function QuantityControl({ label, quantity, onChange, addLabel }: {
+  label: string; quantity: number; onChange: (amount: -1 | 1) => void; addLabel?: string;
 }) {
   return <div className="cashier-quantity">
     <button type="button" onClick={() => onChange(-1)} aria-label={`Quitar uno de ${label}`}><Minus size={15}/></button>
     <span>{quantity}</span>
-    <button type="button" onClick={() => onChange(1)} aria-label={`Agregar uno de ${label}`}><Plus size={15}/></button>
+    <button type="button" onClick={() => onChange(1)} aria-label={addLabel ?? `Agregar uno de ${label}`}
+      title={addLabel} aria-haspopup={addLabel ? 'dialog' : undefined}><Plus size={15}/></button>
   </div>;
 }
 type Panel = 'venta' | 'caja';
@@ -48,7 +49,7 @@ export default function CashierApp() {
   const [productQuery, setProductQuery] = useState('');
   const [cart, setCart] = useState<CartLine[]>([]);
   const [customizingProductId, setCustomizingProductId] = useState<string | null>(null);
-  const [editingCustomizationIndex, setEditingCustomizationIndex] = useState<number | null>(null);
+  const [choiceMode, setChoiceMode] = useState<'catalog' | 'add' | { editIndex: number }>('catalog');
   const [selectedCuts, setSelectedCuts] = useState<ChickenCut[]>([]);
   const [selectedAccompaniments, setSelectedAccompaniments] = useState<ChickenCustomization['accompaniments']>([...chickenAccompaniments]);
   const hasAllAccompaniments = selectedAccompaniments.length === chickenAccompaniments.length;
@@ -115,10 +116,11 @@ export default function CashierApp() {
   const { min: minCuts, max: maxCuts, perPiece } = chickenPieceLimits(customizingProduct?.name ?? '', availableCuts);
   const canAddChicken = selectedCuts.length >= minCuts && selectedCuts.length <= maxCuts;
 
-  function openChickenCustomization(product: CashierProduct, existingChoice?: ChickenCustomization, customizationIndex: number | null = null) {
+  function openChickenCustomization(product: CashierProduct, mode: 'catalog' | 'add' | { index: number; choice: ChickenCustomization } = 'catalog') {
     setCustomizingProductId(product.id);
-    setEditingCustomizationIndex(customizationIndex);
-    if (existingChoice) {
+    setChoiceMode(typeof mode === 'string' ? mode : { editIndex: mode.index });
+    if (typeof mode !== 'string') {
+      const existingChoice = mode.choice;
       const cuts: ChickenCut[] = 'cuts' in existingChoice
         ? existingChoice.cuts
         : (existingChoice.pieces ?? (existingChoice.piece ? [existingChoice.piece] : [])).map(piece => ({ piece, preparation: existingChoice.preparation === 'Broaster' ? 'Broaster' as const : 'Brasa' as const }));
@@ -133,7 +135,7 @@ export default function CashierApp() {
   function editCartCustomization(productId: string, customizationIndex: number) {
     const product = data?.products.find(item => item.id === productId);
     const choice = cart.find(line => line.productId === productId)?.customizations?.[customizationIndex];
-    if (product && choice) openChickenCustomization(product, choice, customizationIndex);
+    if (product && choice) openChickenCustomization(product, { index: customizationIndex, choice });
   }
 
   function toggleCut(cut: ChickenCut) {
@@ -183,30 +185,23 @@ export default function CashierApp() {
     const choice: ChickenCustomization = maxCuts <= 2 && selectedCuts.every(cut => cut.preparation === preparation)
       ? { pieces: selectedCuts.map(cut => cut.piece), preparation, accompaniments: selectedAccompaniments }
       : { cuts: selectedCuts, accompaniments: selectedAccompaniments };
-    setCart(lines => {
-      const existing = lines.find(line => line.productId === customizingProduct.id);
-      const original = existing?.customizations || [];
-      if (editingCustomizationIndex !== null && existing) {
-        return lines.map(line => line.productId === customizingProduct.id
-          ? { ...line, customizations: original.map((current, index) => index === editingCustomizationIndex ? choice : current) }
-          : line);
-      }
-      return existing
-        ? lines.map(line => line.productId === customizingProduct.id ? { ...line, quantity: line.quantity + 1, customizations: [...original, choice] } : line)
-        : [...lines, { productId: customizingProduct.id, quantity: 1, customizations: [choice] }];
-    });
+    setCart(lines => savePlate(lines, customizingProduct.id, choice, typeof choiceMode === 'object' ? choiceMode.editIndex : null));
     setCustomizingProductId(null);
-    setEditingCustomizationIndex(null);
   }
 
   function changeQuantity(productId: string, amount: -1 | 1, key?: string) {
     const product = data?.products.find(p => p.id === productId);
     const originalQuantity = editingOrder?.lines.find(line => line.productId === productId)?.quantity || 0;
     const available = (product?.stock || 0) + originalQuantity;
+    if (amount > 0 && product && (product.requiresChoices || key !== undefined)) {
+      const line = cart.find(item => item.productId === productId);
+      if (!line || (product.tracksStock && line.quantity >= available)) return;
+      openChickenCustomization(product, 'add');
+      return;
+    }
     setCart(lines => lines.flatMap(line => {
       if (line.productId !== productId) return [line];
       if (amount > 0 && product?.tracksStock && line.quantity >= available) return [line];
-      if (amount > 0 && product?.requiresChoices && !line.customizations?.length) return [line];
       return adjustCartLine(line, amount, key);
     }));
   }
@@ -479,6 +474,7 @@ export default function CashierApp() {
                       {summary} <Pencil size={13}/>
                     </button>
                     <QuantityControl label={`${item.name}, ${summary}`} quantity={quantity}
+                      addLabel={`Personalizar otro plato de ${item.name}`}
                       onChange={amount => changeQuantity(item.id, amount, key)} />
                   </div>;
                 })}
@@ -503,7 +499,7 @@ export default function CashierApp() {
         <section className="cashier-chicken-dialog" role="dialog" aria-modal="true" aria-labelledby="cashier-chicken-title" onMouseDown={event => event.stopPropagation()}>
           <header>
             <div>
-              <h2 id="cashier-chicken-title">{editingCustomizationIndex !== null ? 'Editar configuración' : 'Personalizar pedido'}</h2>
+              <h2 id="cashier-chicken-title">{choiceMode === 'catalog' ? 'Personalizar pedido' : choiceMode === 'add' ? 'Agregar otro plato' : 'Editar configuración'}</h2>
               <p>{customizingProduct.name} · {money(customizingProduct.onSale && customizingProduct.salePrice != null ? customizingProduct.salePrice : customizingProduct.price)}</p>
             </div>
             <button type="button" aria-label="Cerrar personalización" onClick={() => setCustomizingProductId(null)}><X size={18}/></button>
@@ -583,8 +579,10 @@ export default function CashierApp() {
           </section>
           <footer className="cashier-order-service-footer">
             <button type="button" className="cashier-payment-cancel" onClick={() => setCustomizingProductId(null)}>Cancelar</button>
-            {editingCustomizationIndex !== null
-              ? <button type="button" className="cashier-payment-confirm" disabled={!canAddChicken} onClick={() => addChickenChoice(orderService)}>Guardar cambios</button>
+            {choiceMode !== 'catalog'
+              ? <button type="button" className="cashier-payment-confirm" disabled={!canAddChicken} onClick={() => addChickenChoice(orderService)}>
+                  {choiceMode === 'add' ? 'Guardar plato' : 'Guardar cambios'}
+                </button>
               : <div className="cashier-order-service-options" role="group" aria-label="Agregar al pedido según el tipo de servicio">
                 {orderServices.map(service => (
                   <button type="button" key={service} className="cashier-payment-confirm"
